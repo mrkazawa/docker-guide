@@ -1,0 +1,1838 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/bab-06-dockerfile/">
+      
+      
+        <link rel="prev" href="../bab-05-jaringan/">
+      
+      
+        <link rel="next" href="../bab-07-debug/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>6 · Dockerfile - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-6-dockerfile-membuat-image-sendiri" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              6 · Dockerfile
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-dockerfile-pertama-hello-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Dockerfile pertama: hello world
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-website-statis" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Website statis
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Website statis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#menambah-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      Menambah RUN
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      Layer
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-aplikasi-python-kenapa-butuh-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Aplikasi Python: kenapa butuh runtime?
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Aplikasi Python: kenapa butuh runtime?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#percobaan-yang-sengaja-gagal" class="md-nav__link">
+    <span class="md-ellipsis">
+      Percobaan yang sengaja gagal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dockerfile-yang-benar" class="md-nav__link">
+    <span class="md-ellipsis">
+      Dockerfile yang benar
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-build-cache-kenapa-urutan-baris-penting" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Build cache: kenapa urutan baris penting
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-env-nilai-default-yang-bisa-diganti" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. ENV: nilai default yang bisa diganti
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-dockerignore" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. .dockerignore
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bonus-multi-stage-build-bedah-image-tutorial-ini" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bonus: multi-stage build, bedah image tutorial ini
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-08-publish/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-11-tokokita/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-12-rabbitmq/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-13-traefik/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-15-tracing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-16-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-dockerfile-pertama-hello-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Dockerfile pertama: hello world
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-website-statis" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Website statis
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Website statis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#menambah-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      Menambah RUN
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      Layer
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-aplikasi-python-kenapa-butuh-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Aplikasi Python: kenapa butuh runtime?
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Aplikasi Python: kenapa butuh runtime?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#percobaan-yang-sengaja-gagal" class="md-nav__link">
+    <span class="md-ellipsis">
+      Percobaan yang sengaja gagal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dockerfile-yang-benar" class="md-nav__link">
+    <span class="md-ellipsis">
+      Dockerfile yang benar
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-build-cache-kenapa-urutan-baris-penting" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Build cache: kenapa urutan baris penting
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-env-nilai-default-yang-bisa-diganti" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. ENV: nilai default yang bisa diganti
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-dockerignore" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. .dockerignore
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bonus-multi-stage-build-bedah-image-tutorial-ini" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bonus: multi-stage build, bedah image tutorial ini
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-6-dockerfile-membuat-image-sendiri">Lab 6 · Dockerfile: Membuat Image Sendiri<a class="headerlink" href="#lab-6-dockerfile-membuat-image-sendiri" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> <a href="../bab-01-fondasi/">Lab 1-5</a>, file <code>latihan/situs/index.html</code> dan folder <code>latihan/app</code>.</p>
+<p>Selama lima lab kita hanya <strong>memakai</strong> image buatan orang lain. Sekarang kita <strong>membuat image sendiri</strong>. Resep sebuah image ditulis dalam file bernama <strong>Dockerfile</strong>: daftar langkah yang dijalankan dari atas ke bawah, seperti sebuah script. Karena berbentuk file teks, Dockerfile bisa disimpan di Git, direview, dan dijalankan ulang dengan hasil yang sama (<em>infrastructure as code</em>).</p>
+<p>Kita naik bertahap: image "hello world" → website statis → aplikasi Python.</p>
+<p><strong>Tujuan:</strong> menulis Dockerfile, memahami layer dan build cache, lalu membungkus aplikasi Python menjadi image.</p>
+<p>Semua perintah di lab ini dimulai dari folder <code>latihan</code> (hasil ekstrak <code>latihan.zip</code>).</p>
+<hr />
+<h2 id="1-dockerfile-pertama-hello-world">1. Dockerfile pertama: hello world<a class="headerlink" href="#1-dockerfile-pertama-hello-world" title="Permanent link">&para;</a></h2>
+<p>Buat folder kosong <code>halo</code> di dalam <code>latihan</code>, lalu di dalamnya buat (lewat VS Code) file bernama persis <strong><code>Dockerfile</code></strong> (tanpa ekstensi):</p>
+<div class="language-dockerfile highlight"><span class="filename">halo/Dockerfile</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">alpine:3.24.4</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"echo"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Halo dari image buatan saya!"</span><span class="p">]</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Instruksi</th>
+<th>Artinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FROM alpine:3.24.4</code></td>
+<td>Mulai dari image <code>alpine</code> versi <code>3.24.4</code> (Linux kecil). Setiap Dockerfile diawali <code>FROM</code>.</td>
+</tr>
+<tr>
+<td><code>CMD [...]</code></td>
+<td>Perintah yang dijalankan saat container <strong>start</strong>.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini (dari folder <code>latihan</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>halo
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>halo:1.0<span class="w"> </span>.
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>docker<span class="w"> </span>run<span class="w"> </span>halo:1.0
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Halo dari image buatan saya!
+</span></code></pre></div>
+<ul>
+<li><code>-t halo:1.0</code> → nama dan tag image yang dibuat.</li>
+<li><code>.</code> → <strong>build context</strong>: folder yang dikirim ke daemon dan menjadi sumber file untuk <code>COPY</code>.</li>
+</ul>
+<p>Sekarang lihat container-nya:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>ps<span class="w"> </span>-a
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>CONTAINER ID   IMAGE      COMMAND                  CREATED         STATUS                     NAMES
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>01430d96f53c   halo:1.0   "echo 'Halo dari ima…"   3 seconds ago   Exited (0) 2 seconds ago   trusting_benz
+</span></code></pre></div>
+<p>Status: <strong>Exited (0)</strong>. Ingat <a href="../bab-04-eksekusi/">Lab 4</a>: container hidup selama proses utamanya hidup. <code>echo</code> selesai dalam sekejap, jadi container langsung berhenti; proses nginx tidak pernah selesai, jadi container-nya terus berjalan.</p>
+<div class="admonition failure">
+<p class="admonition-title">Error umum</p>
+<p><strong><code>failed to read dockerfile: open Dockerfile: no such file or directory</code></strong>
+:   Anda tidak berada di folder yang berisi Dockerfile, atau file tersimpan sebagai <code>Dockerfile.txt</code>. Di Windows, aktifkan <em>View → File name extensions</em> di Explorer untuk melihat ekstensi file.</p>
+</div>
+<h2 id="2-website-statis">2. Website statis<a class="headerlink" href="#2-website-statis" title="Permanent link">&para;</a></h2>
+<p>Di Lab 3 kita menyajikan <code>situs/index.html</code> lewat bind mount. File itu tetap di laptop, jadi container-nya tidak berguna di komputer lain. Sekarang kita <strong>masukkan file itu ke dalam image</strong>.</p>
+<p>Di folder <code>latihan/situs</code> (sudah berisi <code>index.html</code>), buat <code>Dockerfile</code>:</p>
+<div class="language-dockerfile highlight"><span class="filename">situs/Dockerfile</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">nginx:1.31.10-alpine</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">COPY</span><span class="w"> </span>index.html<span class="w"> </span>/usr/share/nginx/html/index.html
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>../situs
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>situs-saya:1.0<span class="w"> </span>.
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span>--name<span class="w"> </span>situs<span class="w"> </span>situs-saya:1.0
+</span></code></pre></div>
+<p>Buka <a href="http://localhost:8080">http://localhost:8080</a>. Halaman Anda tampil, dan kali ini file-nya <strong>ada di dalam image</strong>. Image ini bisa dijalankan di laptop teman, server, atau cloud dengan hasil yang sama persis.</p>
+<div class="admonition question">
+<p class="admonition-title">Dockerfile ini tidak punya <code>CMD</code>. Kenapa tetap jalan?</p>
+<p><code>CMD</code> <strong>diwarisi</strong> dari image dasar lewat <code>FROM</code>. Image <code>nginx:1.31.10-alpine</code> sudah berisi <code>CMD ["nginx", "-g", "daemon off;"]</code>.</p>
+</div>
+<h3 id="menambah-run">Menambah <code>RUN</code><a class="headerlink" href="#menambah-run" title="Permanent link">&para;</a></h3>
+<p>Kembangkan Dockerfile-nya:</p>
+<div class="language-dockerfile highlight"><span class="filename">situs/Dockerfile</span><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">nginx:1.31.10-alpine</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c"># Dijalankan SAAT BUILD: membuat file berisi waktu build</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">RUN</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Image dibuat pada: </span><span class="k">$(</span>date<span class="k">)</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/usr/share/nginx/html/info.txt
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="k">COPY</span><span class="w"> </span>index.html<span class="w"> </span>/usr/share/nginx/html/index.html
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">80</span>
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>situs-saya:1.1<span class="w"> </span>.
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>situs
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span>--name<span class="w"> </span>situs<span class="w"> </span>situs-saya:1.1
+</span></code></pre></div>
+<p>Buka <a href="http://localhost:8080/info.txt">http://localhost:8080/info.txt</a>. Waktu yang tertulis adalah waktu <strong>build</strong>. Restart container berkali-kali, waktunya tidak berubah.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dijalankan saat</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RUN</code></td>
+<td><strong>Build</strong> image (sekali)</td>
+<td>Install paket, membuat file</td>
+</tr>
+<tr>
+<td><code>CMD</code></td>
+<td><strong>Container start</strong> (setiap kali)</td>
+<td>Menjalankan web server</td>
+</tr>
+<tr>
+<td><code>ENTRYPOINT</code></td>
+<td><strong>Container start</strong> (setiap kali)</td>
+<td>Perintah tetap; argumen <code>docker run</code> ditambahkan di belakangnya</td>
+</tr>
+</tbody>
+</table>
+<p><code>EXPOSE 80</code> hanya <strong>dokumentasi</strong> bahwa image ini memakai port 80. Port tetap harus dibuka dengan <code>-p</code> saat <code>docker run</code>.</p>
+<div class="admonition info">
+<p class="admonition-title"><code>CMD</code> vs <code>ENTRYPOINT</code></p>
+<p><code>CMD</code> hanya perintah <strong>default</strong>: <code>docker run halo:1.0 date</code> menjalankan <code>date</code>, bukan <code>echo</code>. <code>ENTRYPOINT</code> adalah perintah <strong>tetap</strong>, dan <code>CMD</code> atau argumen <code>docker run</code> menjadi argumennya. Contoh: dengan <code>ENTRYPOINT ["echo"]</code> dan <code>CMD ["halo"]</code>, <code>docker run img</code> mencetak <code>halo</code>, sedangkan <code>docker run img dunia</code> mencetak <code>dunia</code>. Image seperti <code>nginx:1.31.10</code> dan <code>postgres</code> memakai <code>ENTRYPOINT</code> berupa script persiapan (<code>docker-entrypoint.sh</code>) yang lalu menjalankan <code>CMD</code>.</p>
+</div>
+<h3 id="layer">Layer<a class="headerlink" href="#layer" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span><span class="nb">history</span><span class="w"> </span>situs-saya:1.1
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>b18b30830c96   3 seconds ago   EXPOSE [80/tcp]                                 0B        buildkit.dockerfile.v0
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>&lt;missing&gt;      3 seconds ago   COPY index.html /usr/share/nginx/html/index.…   24.6kB    buildkit.dockerfile.v0
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>&lt;missing&gt;      4 seconds ago   RUN /bin/sh -c echo "Image dibuat pada: $(da…   24.6kB    buildkit.dockerfile.v0
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>...                                                                              ← layer milik nginx:1.31.10-alpine
+</span></code></pre></div>
+<p>Setiap instruksi menghasilkan satu baris. Instruksi yang mengubah file (<code>COPY</code>, <code>RUN</code>) menghasilkan <strong>layer</strong> berisi data; instruksi lain (<code>CMD</code>, <code>EXPOSE</code>) hanya metadata berukuran 0B (sebagian versi Docker menulis <code>EXPOSE 80/tcp</code> tanpa kurung siku). Layer buatan Anda tampil di atas layer-layer milik <code>nginx:1.31.10-alpine</code>. Layer yang sama dipakai bersama oleh banyak image, sehingga tidak diunduh atau disimpan dua kali.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>situs
+</span></code></pre></div>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 1</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Anda bisa menjelaskan beda bind mount (Lab 3) dan <code>COPY</code> di Dockerfile</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Anda bisa menjelaskan beda <code>RUN</code> dan <code>CMD</code></li>
+</ul>
+</div>
+<h2 id="3-aplikasi-python-kenapa-butuh-runtime">3. Aplikasi Python: kenapa butuh runtime?<a class="headerlink" href="#3-aplikasi-python-kenapa-butuh-runtime" title="Permanent link">&para;</a></h2>
+<p>Folder <code>latihan/app</code> berisi aplikasi web kecil (Flask). Anda <strong>tidak perlu</strong> memahami kodenya. Cukup tahu:</p>
+<ul>
+<li>Ditulis dengan <strong>Python</strong>, membutuhkan library di <code>requirements.txt</code> (<code>flask</code>, <code>redis</code>).</li>
+<li>Dijalankan dengan <code>python app.py</code>, mendengarkan di <strong>port 5000</strong>.</li>
+<li>Menampilkan sapaan, nama container yang melayani, dan jumlah kunjungan (disimpan di Redis, yang baru kita sambungkan di Lab 9).</li>
+<li>Membaca environment variable <code>NAMA</code> untuk sapaan.</li>
+</ul>
+<div class="admonition question">
+<p class="admonition-title">Coba pikirkan dulu</p>
+<p>Untuk menjalankan aplikasi ini <strong>tanpa Docker</strong> di laptop teman, apa saja yang harus ia lakukan?</p>
+</div>
+<details class="question">
+<summary>Jawaban</summary>
+<ol>
+<li>Install Python</li>
+<li>Salin kodenya ke sebuah folder</li>
+<li><code>pip install -r requirements.txt</code></li>
+<li>Jalankan <code>python app.py</code></li>
+</ol>
+</details>
+<h3 id="percobaan-yang-sengaja-gagal">Percobaan yang sengaja gagal<a class="headerlink" href="#percobaan-yang-sengaja-gagal" title="Permanent link">&para;</a></h3>
+<p>Coba bungkus aplikasi dengan cara paling naif: Linux kecil + kode + perintah jalan. Di folder <code>latihan/app</code>, buat file <strong><code>Dockerfile.gagal</code></strong>:</p>
+<div class="language-dockerfile highlight"><span class="filename">app/Dockerfile.gagal</span><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">alpine:3.24.4</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>/app
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/app/app.py"</span><span class="p">]</span>
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">cd</span><span class="w"> </span>../app
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>halo-gagal<span class="w"> </span>-f<span class="w"> </span>Dockerfile.gagal<span class="w"> </span>.
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>docker<span class="w"> </span>run<span class="w"> </span>halo-gagal
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>docker: Error response from daemon: failed to create task for container: ...
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>exec: "python": executable file not found in $PATH
+</span></code></pre></div>
+<p>Build-nya berhasil, tetapi container gagal start: image <code>alpine</code> <strong>tidak punya Python</strong>. Bahasa yang diinterpretasikan seperti Python, Node.js, dan PHP membutuhkan <strong>runtime</strong> dan <strong>library</strong>-nya ikut di dalam image. (<code>-f</code> dipakai untuk memilih Dockerfile dengan nama lain.)</p>
+<h3 id="dockerfile-yang-benar">Dockerfile yang benar<a class="headerlink" href="#dockerfile-yang-benar" title="Permanent link">&para;</a></h3>
+<p>File <code>latihan/app/Dockerfile</code> <strong>sudah ada</strong>; buka dan baca. Langkah-langkah dari jawaban tadi diterjemahkan satu per satu:</p>
+<div class="language-dockerfile highlight"><span class="filename">app/Dockerfile</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.13.18-slim</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>.
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">5000</span>
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"app.py"</span><span class="p">]</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Instruksi</th>
+<th>Langkah tanpa Docker</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FROM python:3.13.18-slim</code></td>
+<td>Install Python</td>
+<td>Image resmi yang sudah berisi Python. Varian <code>slim</code> jauh lebih kecil dari <code>python:3.13.18</code>.</td>
+</tr>
+<tr>
+<td><code>WORKDIR /app</code></td>
+<td>Buat folder</td>
+<td>Folder kerja di dalam image, dibuat otomatis. <code>.</code> sesudahnya berarti <code>/app</code>.</td>
+</tr>
+<tr>
+<td><code>COPY requirements.txt .</code> + <code>RUN pip install ...</code></td>
+<td>Install library</td>
+<td>Kenapa <code>requirements.txt</code> disalin terpisah? Lihat bagian 4.</td>
+</tr>
+<tr>
+<td><code>COPY . .</code></td>
+<td>Salin kode</td>
+<td>Semua file di build context disalin ke <code>/app</code>.</td>
+</tr>
+<tr>
+<td><code>CMD ["python", "app.py"]</code></td>
+<td>Jalankan aplikasi</td>
+<td>Image <code>python</code> tidak tahu aplikasi apa yang harus dijalankan, jadi kita tuliskan sendiri.</td>
+</tr>
+</tbody>
+</table>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>halo-app:1.0<span class="w"> </span>.
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8000</span>:5000<span class="w"> </span>--name<span class="w"> </span>halo<span class="w"> </span>halo-app:1.0
+</span></code></pre></div>
+<p>Buka <a href="http://localhost:8000">http://localhost:8000</a>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Halo dari Docker!
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Dilayani oleh container: 3f2a1b9c8d7e
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Jumlah kunjungan: Redis belum terhubung
+</span></code></pre></div>
+<p><em>Redis belum terhubung</em> memang diharapkan; Redis baru dijalankan di Lab 9. Di <code>docker logs halo</code> juga muncul peringatan merah <code>WARNING: This is a development server...</code>. Itu normal untuk aplikasi latihan; di produksi, aplikasi Python dijalankan dengan server seperti Gunicorn.</p>
+<div class="admonition info">
+<p class="admonition-title">Aplikasi di container harus mendengarkan di <code>0.0.0.0</code></p>
+<p>Di <code>app.py</code> tertulis <code>app.run(host="0.0.0.0", ...)</code>. Jika aplikasi hanya mendengarkan di <code>127.0.0.1</code> (bawaan banyak framework), ia hanya bisa diakses dari <strong>dalam</strong> container dan <code>-p</code> tidak berfungsi. Ini kesalahan paling umum saat pertama kali membungkus aplikasi.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Kenapa port laptop 8000, bukan 5000?</p>
+<p>Di macOS, port 5000 sering dipakai fitur <em>AirPlay Receiver</em>. Port di dalam container tetap 5000.</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 2</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <a href="http://localhost:8000">http://localhost:8000</a> menampilkan sapaan dan ID container</li>
+</ul>
+</div>
+<h2 id="4-build-cache-kenapa-urutan-baris-penting">4. Build cache: kenapa urutan baris penting<a class="headerlink" href="#4-build-cache-kenapa-urutan-baris-penting" title="Permanent link">&para;</a></h2>
+<p>Ubah teks sapaan di <code>app.py</code>, misalnya <code>Halo</code> menjadi <code>Selamat datang</code>, lalu build ulang:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>halo-app:1.1<span class="w"> </span>.
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a> =&gt; CACHED [2/5] WORKDIR /app
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a> =&gt; CACHED [3/5] COPY requirements.txt .
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a> =&gt; CACHED [4/5] RUN pip install --no-cache-dir -r requirements.txt
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a> =&gt; [5/5] COPY . .
+</span></code></pre></div>
+<p>Selesai dalam hitungan detik. <code>requirements.txt</code> tidak berubah, jadi layer <code>pip install</code> diambil dari <strong>cache</strong>. Jika sebuah layer berubah, hanya layer itu dan layer <strong>di bawahnya</strong> yang dibangun ulang.</p>
+<p><strong>Aturan praktis:</strong> letakkan yang <strong>jarang berubah</strong> di atas (base image, dependency) dan yang <strong>sering berubah</strong> di bawah (kode). Jika <code>COPY . .</code> diletakkan sebelum <code>pip install</code>, setiap perubahan kode akan memaksa <code>pip install</code> diulang.</p>
+<h2 id="5-env-nilai-default-yang-bisa-diganti">5. <code>ENV</code>: nilai default yang bisa diganti<a class="headerlink" href="#5-env-nilai-default-yang-bisa-diganti" title="Permanent link">&para;</a></h2>
+<p>Tambahkan satu baris sebelum <code>CMD</code>:</p>
+<div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">NAMA</span><span class="o">=</span><span class="s2">"Universitas Ciputra"</span>
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>halo-app:1.2<span class="w"> </span>.
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8001</span>:5000<span class="w"> </span>--name<span class="w"> </span>halo-default<span class="w"> </span>halo-app:1.2
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8002</span>:5000<span class="w"> </span>--name<span class="w"> </span>halo-budi<span class="w"> </span>-e<span class="w"> </span><span class="nv">NAMA</span><span class="o">=</span>Budi<span class="w"> </span>halo-app:1.2
+</span></code></pre></div>
+<p><a href="http://localhost:8001">http://localhost:8001</a> memakai nilai default dari Dockerfile; <a href="http://localhost:8002">http://localhost:8002</a> memakai nilai dari <code>-e</code>. <strong>Image sama, konfigurasi berbeda</strong>, prinsip yang sama dengan Ghost di Lab 3.</p>
+<h2 id="6-dockerignore">6. <code>.dockerignore</code><a class="headerlink" href="#6-dockerignore" title="Permanent link">&para;</a></h2>
+<p><code>COPY . .</code> menyalin <strong>semua</strong> isi folder, termasuk file yang tidak perlu atau rahasia. Buat file <code>.dockerignore</code> di sebelah Dockerfile:</p>
+<div class="language-text highlight"><span class="filename">app/.dockerignore</span><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>__pycache__/
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>.venv/
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>.env
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Dockerfile.gagal
+</span></code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Jangan pernah</p>
+<p>Memasukkan password atau API key ke dalam image. Siapa pun yang memiliki image bisa membacanya. Rahasia diberikan saat container dijalankan (<code>-e</code>), bukan saat build.</p>
+</div>
+<h2 id="7-bersih-bersih">7. Bersih-bersih<a class="headerlink" href="#7-bersih-bersih" title="Permanent link">&para;</a></h2>
+<p>Setiap build menambah image, dan image lama tidak terhapus sendiri. Hapus container, lalu tag yang tidak dipakai lagi:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>halo<span class="w"> </span>halo-default<span class="w"> </span>halo-budi
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>docker<span class="w"> </span>container<span class="w"> </span>prune<span class="w">        </span><span class="c1"># hapus container yang sudah berhenti (halo:1.0, halo-gagal)</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>docker<span class="w"> </span>image<span class="w"> </span>rm<span class="w"> </span>halo:1.0<span class="w"> </span>halo-gagal<span class="w"> </span>situs-saya:1.0<span class="w"> </span>halo-app:1.0
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>docker<span class="w"> </span>image<span class="w"> </span>prune<span class="w">            </span><span class="c1"># hapus image "dangling" (&lt;none&gt;) sisa build ulang</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>docker<span class="w"> </span>images
+</span></code></pre></div>
+<p><code>docker image rm</code> hanya melepas <strong>tag</strong>; layer yang masih dipakai image lain tidak ikut terhapus. Image tanpa tag (<code>&lt;none&gt;</code>) muncul saat sebuah tag dipindah ke hasil build yang lebih baru; <code>docker image prune</code> membersihkannya.</p>
+<p>Simpan <code>situs-saya:1.1</code>, <code>halo-app:1.1</code>, dan <code>halo-app:1.2</code>; ketiganya dipakai lagi di Lab 7 dan Lab 8.</p>
+<h2 id="bonus-multi-stage-build-bedah-image-tutorial-ini">Bonus: multi-stage build, bedah image tutorial ini<a class="headerlink" href="#bonus-multi-stage-build-bedah-image-tutorial-ini" title="Permanent link">&para;</a></h2>
+<p>Tutorial yang sedang Anda baca juga sebuah image: <code>yoktian/uco-microservice</code>. Halaman-halamannya ditulis dalam Markdown, lalu diubah menjadi HTML oleh program Python bernama MkDocs. Masalahnya: untuk <strong>membuat</strong> HTML dibutuhkan Python dan MkDocs, tetapi untuk <strong>menyajikan</strong> HTML cukup nginx. Kalau Python ikut masuk image akhir, image menjadi besar tanpa guna.</p>
+<p>Solusinya <strong>multi-stage build</strong>: satu Dockerfile dengan dua <code>FROM</code>.</p>
+<div class="language-dockerfile highlight"><span class="filename">Dockerfile (image tutorial ini)</span><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c"># ---- Tahap 1: build situs dari Markdown (butuh Python + MkDocs) ----</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.13.18-alpine</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/src</span>
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+</span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="k">COPY</span><span class="w"> </span>mkdocs.yml<span class="w"> </span>.
+</span><span id="__span-24-7"><a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="k">COPY</span><span class="w"> </span>docs<span class="w"> </span>./docs
+</span><span id="__span-24-8"><a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="k">COPY</span><span class="w"> </span>latihan<span class="w"> </span>./latihan
+</span><span id="__span-24-9"><a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a><span class="k">RUN</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>zipfile<span class="w"> </span>-c<span class="w"> </span>docs/latihan.zip<span class="w"> </span>latihan/<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-24-10"><a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
+</span><span id="__span-24-11"><a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>
+</span><span id="__span-24-12"><a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a><span class="c"># ---- Tahap 2: hanya hasil HTML yang masuk ke image akhir ----</span>
+</span><span id="__span-24-13"><a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="k">FROM</span><span class="w"> </span><span class="s">nginx:1.31.10-alpine</span>
+</span><span id="__span-24-14"><a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="k">COPY</span><span class="w"> </span>--from<span class="o">=</span>build<span class="w"> </span>/src/site<span class="w"> </span>/usr/share/nginx/html
+</span><span id="__span-24-15"><a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">80</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Artinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FROM ... AS build</code></td>
+<td>Tahap pertama diberi nama <code>build</code></td>
+</tr>
+<tr>
+<td><code>RUN ... mkdocs build</code></td>
+<td>Menghasilkan folder <code>/src/site</code> berisi HTML</td>
+</tr>
+<tr>
+<td><code>FROM nginx:1.31.10-alpine</code></td>
+<td>Tahap kedua mulai dari image <strong>baru</strong> yang bersih; semua isi tahap 1 tidak ikut</td>
+</tr>
+<tr>
+<td><code>COPY --from=build /src/site ...</code></td>
+<td>Hanya menyalin hasil HTML dari tahap <code>build</code></td>
+</tr>
+</tbody>
+</table>
+<p>Hasilnya (diukur saat image ini dibuat): tahap <code>build</code> ± 275 MB, image akhir ± 114 MB.</p>
+<p>Pola yang sama dipakai untuk aplikasi Go, Java, atau frontend JavaScript: compiler dan alat build hanya ada di tahap pertama, image akhir hanya berisi hasilnya.</p>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Ubah <code>halo/Dockerfile</code> agar mencetak tanggal hari ini. Petunjuk: <code>CMD ["date"]</code>.</li>
+<li>Di <code>app/Dockerfile</code>, ganti <code>FROM python:3.13.18-slim</code> dengan <code>FROM python:3.13.18</code>, build sebagai <code>halo-app:besar</code>, lalu bandingkan ukurannya dengan <code>docker images halo-app</code>. Setelah itu kembalikan Dockerfile-nya dan hapus image tadi (<code>docker image rm halo-app:besar</code>).</li>
+<li>Perbaiki <code>Dockerfile.gagal</code> <strong>tanpa</strong> mengganti <code>FROM alpine</code>. Petunjuk: di Alpine, Python beserta library-nya di-install dari paket Alpine dengan <code>RUN apk add --no-cache python3 py3-flask py3-redis</code> (<code>pip install</code> ke Python sistem Alpine ditolak dengan error <code>externally-managed-environment</code>), dan perintahnya <code>python3</code>. Kenapa cara ini lebih repot dibanding <code>FROM python:3.13.18-slim</code>?</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Apa beda <code>RUN</code> dan <code>CMD</code>?</summary>
+<p><code>RUN</code> dijalankan sekali saat build dan hasilnya disimpan di image. <code>CMD</code> dijalankan setiap kali container start.</p>
+</details>
+<details class="question">
+<summary>2. Kenapa <code>COPY requirements.txt</code> dipisah dari <code>COPY . .</code>?</summary>
+<p>Agar layer <code>pip install</code> hanya dibangun ulang ketika <code>requirements.txt</code> berubah, bukan setiap kali kode berubah.</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Mengapa Dockerfile penting dalam proses pembuatan Docker Image?</strong></p>
+</blockquote>
+<p>Petunjuk: bayangkan langkah-langkah di bagian 3 hanya ada di kepala satu orang anggota tim. Apa yang terjadi saat orang itu tidak ada?</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../bab-05-jaringan/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 5 · Jaringan">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                5 · Jaringan
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../bab-07-debug/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 7 · Debug">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                7 · Debug
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>

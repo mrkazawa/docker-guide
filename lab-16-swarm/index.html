@@ -1,0 +1,1919 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/lab-16-swarm/">
+      
+      
+        <link rel="prev" href="../lab-15-tracing/">
+      
+      
+        <link rel="next" href="../lab-17-stack/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>16 · Docker Swarm - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-16-docker-swarm-cluster-di-laptop" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              16 · Docker Swarm
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-06-dockerfile/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-08-publish/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-11-tokokita/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-12-rabbitmq/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-13-traefik/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-15-tracing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tujuan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tujuan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-istilah-swarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Istilah Swarm
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-membuat-cluster-3-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Membuat cluster 3 node
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-masuk-ke-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Masuk ke manager
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-service-pertama" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Service pertama
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-scale-dan-routing-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Scale dan routing mesh
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-rolling-update-dan-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Rolling update dan rollback
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-overlay-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Overlay network
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-drain-mengosongkan-node-untuk-perawatan" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Drain: mengosongkan node untuk perawatan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-rusak-perbaiki-node-mati-mendadak" class="md-nav__link">
+    <span class="md-ellipsis">
+      9. Rusak &amp; perbaiki: node mati mendadak
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-alternatif-swarm-satu-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      10. Alternatif: Swarm satu node
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      11. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tujuan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tujuan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-istilah-swarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Istilah Swarm
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-membuat-cluster-3-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Membuat cluster 3 node
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-masuk-ke-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Masuk ke manager
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-service-pertama" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Service pertama
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-scale-dan-routing-mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Scale dan routing mesh
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-rolling-update-dan-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Rolling update dan rollback
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-overlay-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Overlay network
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-drain-mengosongkan-node-untuk-perawatan" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Drain: mengosongkan node untuk perawatan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-rusak-perbaiki-node-mati-mendadak" class="md-nav__link">
+    <span class="md-ellipsis">
+      9. Rusak &amp; perbaiki: node mati mendadak
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-alternatif-swarm-satu-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      10. Alternatif: Swarm satu node
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      11. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-16-docker-swarm-cluster-di-laptop">Lab 16 · Docker Swarm: Cluster di Laptop<a class="headerlink" href="#lab-16-docker-swarm-cluster-di-laptop" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> <a href="../bab-05-jaringan/">Lab 5</a> (network), <a href="../bab-09-compose/">Lab 9</a> (Compose), folder <code>latihan/lab-16</code>.</p>
+<p>Compose menjalankan semua container di <strong>satu</strong> mesin. Jika mesin itu mati, seluruh TokoKita mati. Jika mesin itu penuh, kita tidak bisa menambah replika lagi. <strong>Docker Swarm</strong> menggabungkan beberapa mesin menjadi satu <strong>cluster</strong>: Anda cukup berkata "jalankan 6 replika", dan Swarm yang memilih mesinnya, memindahkan container saat sebuah mesin mati, dan mengganti versi aplikasi tanpa downtime. Swarm sudah ada di dalam Docker Engine; tidak perlu install apa pun.</p>
+<p>Kita tidak punya tiga server. Karena itu kita membuat tiga "mesin" sebagai container: setiap container menjalankan <strong>Docker Engine sendiri</strong> di dalamnya (<em>Docker-in-Docker</em>, image <code>docker:29.10.1-dind</code>).</p>
+<h2 id="tujuan">Tujuan<a class="headerlink" href="#tujuan" title="Permanent link">&para;</a></h2>
+<p>Membuat cluster Swarm 3 node, lalu mencoba service, scale, routing mesh, rolling update, rollback, overlay network, drain, dan node mati.</p>
+<hr />
+<h2 id="1-istilah-swarm">1. Istilah Swarm<a class="headerlink" href="#1-istilah-swarm" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TB
+    U([laptop]) --&gt;|"docker service create ..."| M
+    subgraph C["Cluster Swarm"]
+        M["manager1&lt;br/&gt;(manager, leader)"]
+        W1["worker1"]
+        W2["worker2"]
+        M -- "perintah" --&gt; W1
+        M -- "perintah" --&gt; W2
+        M --- T1(["task web.1"])
+        W1 --- T2(["task web.2"])
+        W2 --- T3(["task web.3"])
+    end</code></pre>
+<table>
+<thead>
+<tr>
+<th>Istilah</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node</strong></td>
+<td>Satu mesin (di sini: satu container dind) yang tergabung ke cluster</td>
+</tr>
+<tr>
+<td><strong>Manager</strong></td>
+<td>Node yang menyimpan status cluster dan menerima perintah <code>docker service ...</code></td>
+</tr>
+<tr>
+<td><strong>Worker</strong></td>
+<td>Node yang hanya menjalankan container</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>Keinginan Anda: "image ini, 3 replika, port 80"</td>
+</tr>
+<tr>
+<td><strong>Task</strong></td>
+<td>Satu replika dari service = satu container di salah satu node</td>
+</tr>
+</tbody>
+</table>
+<p>Bedanya dengan <code>docker run</code>: Anda tidak lagi menjalankan container, melainkan <strong>menyatakan keadaan yang diinginkan</strong> (<em>desired state</em>). Swarm terus-menerus mencocokkan kenyataan dengan keinginan itu.</p>
+<h2 id="2-membuat-cluster-3-node">2. Membuat cluster 3 node<a class="headerlink" href="#2-membuat-cluster-3-node" title="Permanent link">&para;</a></h2>
+<div class="language-yaml highlight"><span class="filename">latihan/lab-16/compose.yaml (potongan)</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">services</span><span class="p">:</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">manager1</span><span class="p">:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker:29.10.1-dind</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">manager1</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">manager1</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">privileged</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                 </span><span class="c1"># dind wajib privileged</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">DOCKER_TLS_CERTDIR</span><span class="p">:</span><span class="w"> </span><span class="s">""</span><span class="w">         </span><span class="c1"># tanpa TLS antar node (hanya untuk lab)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"8080:80"</span><span class="w">     </span><span class="c1"># port 80 di swarm (routing mesh) lewat manager1</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"8081:8081"</span><span class="w">   </span><span class="c1"># dashboard Traefik (Lab 17)</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"127.0.0.1:2375:2375"</span><span class="w">   </span><span class="c1"># Docker API manager1, HANYA dari laptop ini (Lab 17)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data-manager1:/var/lib/docker</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="nt">worker1</span><span class="p">:</span><span class="w">   </span><span class="c1"># sama, dengan port "8090:80"</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="nt">worker2</span><span class="p">:</span><span class="w">   </span><span class="c1"># sama, dengan port "8091:80"</span>
+</span></code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Hanya untuk lab</p>
+<p><code>privileged: true</code> membuat container itu praktis <strong>root</strong> di VM Docker. Port 2375 tanpa TLS memberi kendali penuh atas <code>manager1</code> kepada siapa pun yang bisa menghubunginya: <code>127.0.0.1</code> hanya menutupnya dari jaringan luar, bukan dari <strong>setiap container</strong> di network <code>lab-16_default</code>. Jangan pakai konfigurasi ini di server sungguhan.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Sebelum mulai</p>
+<ul>
+<li>Jalankan <code>docker compose down</code> di folder Lab 13-15 yang masih berjalan: port 8080 dan 8081 dipakai lagi di sini.</li>
+</ul>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini (dari folder <code>latihan/lab-16</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a> Volume lab-16_data-worker2 Created
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a> Volume lab-16_data-worker1 Created
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a> Volume lab-16_data-manager1 Created
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a> Network lab-16_default Created
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a> Container worker2 Started
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a> Container manager1 Started
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a> Container worker1 Started
+</span></code></pre></div>
+<p>Setiap node perlu beberapa detik untuk menyalakan Docker Engine-nya sendiri. Ulangi perintah ini sampai yang muncul nomor versi, bukan error:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>info<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.ServerVersion}}"</span>
+</span></code></pre></div>
+<p>Lalu jadikan <code>manager1</code> sebagai manager:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>swarm<span class="w"> </span>init
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Swarm initialized: current node (rzfdseggxpdkh23yneg0d17zp) is now a manager.
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>To add a worker to this swarm, run the following command:
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    docker swarm join --token SWMTKN-1-15oz83xunsxtyo...-aze2z6e73q2iwsw8vej017wlb 172.19.0.4:2377
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>To add a manager to this swarm, run 'docker swarm join-token manager' and follow the instructions.
+</span></code></pre></div>
+<p>Token itu adalah "kunci masuk" ke cluster. Ambil token-nya, lalu gabungkan kedua worker:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows (PowerShell)</label><label for="__tabbed_1_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">$TOKEN</span> <span class="p">=</span> <span class="n">docker</span> <span class="n">exec</span> <span class="n">manager1</span> <span class="n">docker</span> <span class="n">swarm</span> <span class="nb">join-token</span> <span class="n">-q</span> <span class="n">worker</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">docker</span> <span class="n">exec</span> <span class="n">worker1</span> <span class="n">docker</span> <span class="n">swarm</span> <span class="n">join</span> <span class="p">-</span><span class="n">-token</span> <span class="nv">$TOKEN</span> <span class="n">manager1</span><span class="p">:</span><span class="n">2377</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">docker</span> <span class="n">exec</span> <span class="n">worker2</span> <span class="n">docker</span> <span class="n">swarm</span> <span class="n">join</span> <span class="p">-</span><span class="n">-token</span> <span class="nv">$TOKEN</span> <span class="n">manager1</span><span class="p">:</span><span class="n">2377</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>swarm<span class="w"> </span>join-token<span class="w"> </span>-q<span class="w"> </span>worker<span class="k">)</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>worker1<span class="w"> </span>docker<span class="w"> </span>swarm<span class="w"> </span>join<span class="w"> </span>--token<span class="w"> </span><span class="nv">$TOKEN</span><span class="w"> </span>manager1:2377
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>worker2<span class="w"> </span>docker<span class="w"> </span>swarm<span class="w"> </span>join<span class="w"> </span>--token<span class="w"> </span><span class="nv">$TOKEN</span><span class="w"> </span>manager1:2377
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>This node joined a swarm as a worker.
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>This node joined a swarm as a worker.
+</span></code></pre></div>
+<p>Di server sungguhan yang punya lebih dari satu network interface, <code>swarm init</code> perlu <code>--advertise-addr &lt;IP&gt;</code>: alamat yang dipakai node lain untuk menghubungi manager ini. Antar node juga harus terbuka port berikut:</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Untuk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2377/tcp</td>
+<td>Manajemen cluster (join, perintah ke manager)</td>
+</tr>
+<tr>
+<td>7946/tcp + udp</td>
+<td>Komunikasi antar node</td>
+</tr>
+<tr>
+<td>4789/udp</td>
+<td>Lalu lintas overlay network (VXLAN)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition failure">
+<p class="admonition-title">Error umum</p>
+<p><strong><code>failed to connect to the docker API at unix:///var/run/docker.sock</code></strong>
+:   Docker Engine di dalam node belum selesai menyala. Tunggu 10-20 detik, lalu ulangi.</p>
+<p><strong><code>This node is already part of a swarm</code></strong>
+:   Worker sudah pernah bergabung. Lanjutkan saja; atau mulai dari nol dengan <code>docker compose down -v</code> lalu <code>up -d</code>.</p>
+</div>
+<h2 id="3-masuk-ke-manager">3. Masuk ke manager<a class="headerlink" href="#3-masuk-ke-manager" title="Permanent link">&para;</a></h2>
+<p>Perintah Swarm dijalankan <strong>di manager</strong>. Mulai sekarang pakai dua terminal, dan setiap blok perintah diberi label:</p>
+<ul>
+<li><strong>Terminal A</strong> = shell <code>manager1</code>. Buka dengan <code>docker exec -it manager1 sh</code>; prompt berubah menjadi <code>/ #</code>.</li>
+<li><strong>Terminal B</strong> = laptop, di folder <code>latihan/lab-16</code>.</li>
+</ul>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>node<span class="w"> </span>ls
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>rzfdseggxpdkh23yneg0d17zp *   manager1   Ready     Active         Leader           29.10.1
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>fl8voqedj7wsmcect3cyywut8     worker1    Ready     Active                          29.10.1
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>xuk8yyjzmo61smzejt04byy81     worker2    Ready     Active                          29.10.1
+</span></code></pre></div>
+<p>Tanda <code>*</code> = node tempat Anda berada. <code>Leader</code> = manager yang sedang memimpin. Coba <code>docker node ls</code> dari worker: <code>docker exec worker1 docker node ls</code> (Terminal B). Hasilnya error, karena hanya manager yang boleh mengatur cluster.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 1</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>docker node ls</code> menampilkan 3 node berstatus <code>Ready</code></li>
+</ul>
+</div>
+<h2 id="4-service-pertama">4. Service pertama<a class="headerlink" href="#4-service-pertama" title="Permanent link">&para;</a></h2>
+<p>Kita memakai image <code>traefik/whoami</code>: web server kecil yang menjawab dengan hostname container-nya, cocok untuk melihat replika mana yang melayani.</p>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>service<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>web<span class="w"> </span>--replicas<span class="w"> </span><span class="m">3</span><span class="w"> </span>--publish<span class="w"> </span><span class="m">80</span>:80<span class="w"> </span>traefik/whoami:v1.11
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>service<span class="w"> </span>ls
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>docker<span class="w"> </span>service<span class="w"> </span>ps<span class="w"> </span>web
+</span></code></pre></div>
+</div>
+<p><code>service create</code> menunggu sampai semua replika berjalan (image perlu di-pull dulu di setiap node), sambil menampilkan kemajuan:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>f98s4rylpjje905v8bnfojlx0
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>overall progress: 3 out of 3 tasks
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>1/3: running   [==================================================&gt;]
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>...
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>verify: Service f98s4rylpjje905v8bnfojlx0 converged
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>ID             NAME      MODE         REPLICAS   IMAGE                  PORTS
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>f98s4rylpjje   web       replicated   3/3        traefik/whoami:v1.11   *:80-&gt;80/tcp
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>ID             NAME      IMAGE                  NODE       DESIRED STATE   CURRENT STATE           ERROR     PORTS
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>pkec4dcbzwhs   web.1     traefik/whoami:v1.11   worker2    Running         Running 5 seconds ago
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>093yvqjy009e   web.2     traefik/whoami:v1.11   manager1   Running         Running 5 seconds ago
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>lorrko7z3tmd   web.3     traefik/whoami:v1.11   worker1    Running         Running 5 seconds ago
+</span></code></pre></div>
+<p>Satu service, tiga task, tersebar di tiga node. Swarm yang memilih node-nya. Dari laptop:</p>
+<div class="language-bash highlight"><span class="filename">Terminal B · laptop</span><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Hostname: d593f2fe2ce5
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>IP: 127.0.0.1
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>...
+</span></code></pre></div>
+<p>Ulangi beberapa kali: hostname berganti-ganti di antara tiga replika.</p>
+<h2 id="5-scale-dan-routing-mesh">5. Scale dan routing mesh<a class="headerlink" href="#5-scale-dan-routing-mesh" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>docker<span class="w"> </span>service<span class="w"> </span>scale<span class="w"> </span><span class="nv">web</span><span class="o">=</span><span class="m">1</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>docker<span class="w"> </span>service<span class="w"> </span>ps<span class="w"> </span>web
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>web scaled to 1
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>overall progress: 1 out of 1 tasks
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>verify: Service web converged
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>ID             NAME      IMAGE                  NODE      DESIRED STATE   CURRENT STATE            ERROR     PORTS
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>pkec4dcbzwhs   web.1     traefik/whoami:v1.11   worker2   Running         Running 18 seconds ago
+</span></code></pre></div>
+<p>Sekarang hanya ada <strong>satu</strong> replika, di satu node (di contoh ini <code>worker2</code>; di laptop Anda bisa node lain). Dari <strong>Terminal B</strong>, minta ke <strong>ketiga</strong> node:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows (PowerShell)</label><label for="__tabbed_2_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">8080</span><span class="p">,</span> <span class="n">8090</span><span class="p">,</span> <span class="n">8091</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="nv">$_</span> <span class="p">|</span> <span class="n">findstr</span> <span class="n">Hostname</span> <span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">for</span><span class="w"> </span>p<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">8080</span><span class="w"> </span><span class="m">8090</span><span class="w"> </span><span class="m">8091</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>localhost:<span class="nv">$p</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Hostname<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Hostname: d593f2fe2ce5
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Hostname: d593f2fe2ce5
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Hostname: d593f2fe2ce5
+</span></code></pre></div>
+<p>Ketiganya dijawab container yang sama, padahal dua node lainnya tidak menjalankan <code>web</code> sama sekali. Inilah <strong>routing mesh</strong>: port yang dipublikasikan sebuah service terbuka di <strong>semua</strong> node, dan request diteruskan ke node yang punya replikanya. Di produksi, load balancer di depan cluster cukup diarahkan ke node mana saja.</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>docker<span class="w"> </span>service<span class="w"> </span>scale<span class="w"> </span><span class="nv">web</span><span class="o">=</span><span class="m">6</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>docker<span class="w"> </span>service<span class="w"> </span>ps<span class="w"> </span>web<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Name}} {{.Node}}"</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>web.1 worker1
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>web.2 worker2
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>web.3 worker2
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>web.4 worker1
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>web.5 manager1
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>web.6 manager1
+</span></code></pre></div>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 2</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Dengan 1 replika, port 8080, 8090, dan 8091 tetap menjawab</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>scale web=6</code> menyebar replika ke tiga node</li>
+</ul>
+</div>
+<h2 id="6-rolling-update-dan-rollback">6. Rolling update dan rollback<a class="headerlink" href="#6-rolling-update-dan-rollback" title="Permanent link">&para;</a></h2>
+<p>Ganti versi image, dua replika per langkah, jeda 5 detik antar langkah:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>docker<span class="w"> </span>service<span class="w"> </span>update<span class="w"> </span>--image<span class="w"> </span>traefik/whoami:v1.12<span class="w"> </span>--update-parallelism<span class="w"> </span><span class="m">2</span><span class="w"> </span>--update-delay<span class="w"> </span>5s<span class="w"> </span>web
+</span></code></pre></div>
+<p>Swarm menampilkan kemajuan update per task, lalu:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>verify: Service web converged
+</span></code></pre></div>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>docker<span class="w"> </span>service<span class="w"> </span>ps<span class="w"> </span>web<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Name}} {{.Image}} {{.DesiredState}}"</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>web.1 traefik/whoami:v1.12 Running
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>web.1 traefik/whoami:v1.11 Shutdown
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>web.2 traefik/whoami:v1.12 Running
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>web.2 traefik/whoami:v1.11 Shutdown
+</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>...
+</span></code></pre></div>
+<p>Replika lama dimatikan <strong>bertahap</strong>, sementara sisanya tetap melayani. Selama update, <code>curl.exe</code> dari laptop tetap dijawab. Versi baru ternyata bermasalah? Kembali ke versi sebelumnya dengan satu perintah:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>docker<span class="w"> </span>service<span class="w"> </span>rollback<span class="w"> </span>web
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>docker<span class="w"> </span>service<span class="w"> </span>inspect<span class="w"> </span>web<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Spec.TaskTemplate.ContainerSpec.Image}}"</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>traefik/whoami:v1.11@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+</span></code></pre></div>
+<p>Akhiran <code>@sha256:...</code> adalah <em>digest</em>: Swarm mengunci versi image yang persis sama di semua node.</p>
+<h2 id="7-overlay-network">7. Overlay network<a class="headerlink" href="#7-overlay-network" title="Permanent link">&para;</a></h2>
+<p>Di Lab 5, user-defined bridge network hanya berlaku di satu mesin. Di Swarm, service di node berbeda perlu saling memanggil dengan nama. Itulah tugas <strong>overlay network</strong>.</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>docker<span class="w"> </span>network<span class="w"> </span>create<span class="w"> </span>-d<span class="w"> </span>overlay<span class="w"> </span>tokonet
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>docker<span class="w"> </span>service<span class="w"> </span>update<span class="w"> </span>--network-add<span class="w"> </span>tokonet<span class="w"> </span>web
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>g1cs2l830onbjavzmvaz2l6hz
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>web
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>...
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>verify: Service web converged
+</span></code></pre></div>
+<p>Jalankan service kecil di <code>worker2</code> yang memanggil <code>web</code> dengan nama, lalu berhenti (<code>--restart-condition none</code>). <code>--detach</code> membuat perintah langsung kembali tanpa menunggu:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>docker<span class="w"> </span>service<span class="w"> </span>create<span class="w"> </span>--detach<span class="w"> </span>--name<span class="w"> </span>klien<span class="w"> </span>--network<span class="w"> </span>tokonet<span class="w"> </span>--constraint<span class="w"> </span>node.hostname<span class="o">==</span>worker2<span class="w"> </span>--restart-condition<span class="w"> </span>none<span class="w"> </span>alpine:3.24.4<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s2">"nslookup web; wget -qO- http://web | head -2"</span>
+</span></code></pre></div>
+<p>Ulangi <code>docker service ps klien</code> sampai kolom <em>CURRENT STATE</em> menunjukkan <code>Complete</code> (image <code>alpine:3.24.4</code> perlu di-pull dulu di <code>worker2</code>), lalu baca log-nya:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>docker<span class="w"> </span>service<span class="w"> </span>logs<span class="w"> </span>--raw<span class="w"> </span>klien
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Server:     127.0.0.11
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>...
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>Name:   web
+</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>Address: 10.0.1.2
+</span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>
+</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>Hostname: f0bcae88e353
+</span><span id="__span-32-7"><a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>IP: 127.0.0.1
+</span></code></pre></div>
+<p>Nama <code>web</code> diterjemahkan menjadi <strong>satu</strong> alamat (10.0.1.2), yaitu <em>virtual IP</em> milik service. Swarm membagi request ke alamat itu ke semua replika, di node mana pun. <code>docker service logs</code> mengumpulkan log dari node tempat task berjalan.</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>docker<span class="w"> </span>service<span class="w"> </span>rm<span class="w"> </span>klien
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>klien
+</span></code></pre></div>
+<h2 id="8-drain-mengosongkan-node-untuk-perawatan">8. Drain: mengosongkan node untuk perawatan<a class="headerlink" href="#8-drain-mengosongkan-node-untuk-perawatan" title="Permanent link">&para;</a></h2>
+<p>Bayangkan <code>worker2</code> perlu di-restart untuk update sistem operasi. Pindahkan dulu semua task-nya:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>docker<span class="w"> </span>node<span class="w"> </span>update<span class="w"> </span>--availability<span class="w"> </span>drain<span class="w"> </span>worker2
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>worker2
+</span></code></pre></div>
+<p>Tunggu ± 5 detik (task yang dipindahkan perlu dibuat ulang di node lain; jika terlalu cepat, sebagian replika belum muncul di daftar), lalu:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>docker<span class="w"> </span>service<span class="w"> </span>ps<span class="w"> </span>web<span class="w"> </span>--filter<span class="w"> </span>desired-state<span class="o">=</span>running<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Name}} {{.Node}}"</span>
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>docker<span class="w"> </span>node<span class="w"> </span>ls
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>web.1 worker1
+</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>web.2 worker1
+</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>web.3 worker1
+</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>web.4 manager1
+</span><span id="__span-38-5"><a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>web.5 manager1
+</span><span id="__span-38-6"><a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>web.6 manager1
+</span><span id="__span-38-7"><a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>
+</span><span id="__span-38-8"><a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+</span><span id="__span-38-9"><a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a>rzfdseggxpdkh23yneg0d17zp *   manager1   Ready     Active         Leader           29.10.1
+</span><span id="__span-38-10"><a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>fl8voqedj7wsmcect3cyywut8     worker1    Ready     Active                          29.10.1
+</span><span id="__span-38-11"><a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a>xuk8yyjzmo61smzejt04byy81     worker2    Ready     Drain                           29.10.1
+</span></code></pre></div>
+<p>Replikanya tetap 6, tetapi tidak ada lagi yang berjalan di <code>worker2</code>. Setelah perawatan selesai:</p>
+<div class="language-bash highlight"><span class="filename">Terminal A · manager1</span><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>docker<span class="w"> </span>node<span class="w"> </span>update<span class="w"> </span>--availability<span class="w"> </span>active<span class="w"> </span>worker2
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>worker2
+</span></code></pre></div>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 3</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Rolling update dan rollback berhasil</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Setelah <code>drain</code>, tidak ada task <code>web</code> di <code>worker2</code></li>
+</ul>
+</div>
+<h2 id="9-rusak-perbaiki-node-mati-mendadak">9. Rusak &amp; perbaiki: node mati mendadak<a class="headerlink" href="#9-rusak-perbaiki-node-mati-mendadak" title="Permanent link">&para;</a></h2>
+<p>Drain adalah perawatan yang direncanakan. Bagaimana jika node mati tanpa pemberitahuan? Matikan <code>worker1</code>:</p>
+<div class="language-bash highlight"><span class="filename">Terminal B · laptop</span><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>docker<span class="w"> </span>stop<span class="w"> </span>worker1
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>worker1
+</span></code></pre></div>
+<p>Tunggu ± 20 detik, lalu lihat dari manager:</p>
+<div class="language-bash highlight"><span class="filename">Terminal B · laptop</span><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>node<span class="w"> </span>ls<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Hostname}} {{.Status}}"</span>
+</span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>service<span class="w"> </span>ps<span class="w"> </span>web<span class="w"> </span>--filter<span class="w"> </span>desired-state<span class="o">=</span>running<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Name}} {{.Node}}"</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>manager1 Ready
+</span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>worker1 Down
+</span><span id="__span-44-3"><a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>worker2 Ready
+</span><span id="__span-44-4"><a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>web.1 worker2
+</span><span id="__span-44-5"><a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>web.2 worker2
+</span><span id="__span-44-6"><a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>web.3 worker2
+</span><span id="__span-44-7"><a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a>web.4 manager1
+</span><span id="__span-44-8"><a id="__codelineno-44-8" name="__codelineno-44-8" href="#__codelineno-44-8"></a>web.5 manager1
+</span><span id="__span-44-9"><a id="__codelineno-44-9" name="__codelineno-44-9" href="#__codelineno-44-9"></a>web.6 manager1
+</span></code></pre></div>
+<p>Swarm mendeteksi <code>worker1</code> hilang dan <strong>menjalankan ulang</strong> task-nya di node lain. <code>curl.exe -s http://localhost:8080</code> tetap dijawab. Hidupkan lagi:</p>
+<div class="language-bash highlight"><span class="filename">Terminal B · laptop</span><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>docker<span class="w"> </span>start<span class="w"> </span>worker1
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>worker1
+</span></code></pre></div>
+<p>Setelah ± 30 detik, <code>worker1</code> kembali <code>Ready</code>, tetapi <strong>kosong</strong>: Swarm tidak memindahkan task yang sudah berjalan baik. Untuk menyebarkan ulang:</p>
+<div class="language-bash highlight"><span class="filename">Terminal B · laptop</span><pre><span></span><code><span id="__span-47-1"><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>service<span class="w"> </span>update<span class="w"> </span>--force<span class="w"> </span>web
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-48-1"><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>web
+</span><span id="__span-48-2"><a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a>overall progress: 6 out of 6 tasks
+</span><span id="__span-48-3"><a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a>verify: Service web converged
+</span></code></pre></div>
+<h2 id="10-alternatif-swarm-satu-node">10. Alternatif: Swarm satu node<a class="headerlink" href="#10-alternatif-swarm-satu-node" title="Permanent link">&para;</a></h2>
+<p>Jika laptop Anda terlalu berat untuk tiga node dind, perintah Swarm yang sama bisa dicoba langsung di Docker Desktop, dengan satu node saja. Hentikan dulu cluster dind (bagian 11), lalu:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-49-1"><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>docker<span class="w"> </span>swarm<span class="w"> </span>init
+</span><span id="__span-49-2"><a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>docker<span class="w"> </span>service<span class="w"> </span>create<span class="w"> </span>--name<span class="w"> </span>web<span class="w"> </span>--replicas<span class="w"> </span><span class="m">3</span><span class="w"> </span>--publish<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span>traefik/whoami:v1.11
+</span><span id="__span-49-3"><a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>docker<span class="w"> </span>node<span class="w"> </span>ls
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-50-1"><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>ID                            HOSTNAME         STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+</span><span id="__span-50-2"><a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>oz0f50szo67huc5vpf2akjgjb *   docker-desktop   Ready     Active         Leader           29.9.3
+</span></code></pre></div>
+<p>Semua replika berjalan di satu node, sehingga drain dan node mati tidak bisa dicoba. Setelah selesai mencoba, hapus service-nya:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-51-1"><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>docker<span class="w"> </span>service<span class="w"> </span>rm<span class="w"> </span>web
+</span></code></pre></div>
+<p>Lab 17 juga bisa dikerjakan dengan cara ini, dengan empat penyesuaian:</p>
+<ul>
+<li>Lewati pembuatan context <code>swarm</code> dan ganti setiap <code>docker -c swarm</code> dengan <code>docker</code>. <code>docker exec manager1 docker stats</code> (Latihan 2) juga cukup <code>docker stats</code>.</li>
+<li>Di <code>stack.yaml</code> Lab 17, ganti port Traefik <code>"80:80"</code> menjadi <code>"8080:80"</code>. Di cluster dind, port 8080 laptop diteruskan ke port 80 <code>manager1</code>; di Swarm satu node, port yang dipublikasikan langsung menjadi port laptop.</li>
+<li>Semua task berjalan di node <code>docker-desktop</code>: tiga hostname katalog tetap bergantian, tetapi dari satu node. Contoh <code>localhost:8090</code> (node lain) dan Latihan 5 (node mati) tidak berlaku.</li>
+<li>Bersih-bersih Lab 17 cukup <code>docker stack rm tokokita</code>, tanpa <code>docker context rm swarm</code> dan <code>docker compose down -v</code>; lalu lanjutkan dengan langkah di bawah.</li>
+</ul>
+<p>Setelah selesai (termasuk Lab 17), <strong>keluarkan Docker Desktop dari mode Swarm</strong>. Jika Lab 17 dikerjakan, hapus juga volume yang tertinggal (di cluster dind, volume ini ikut hilang bersama node):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-52-1"><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>docker<span class="w"> </span>swarm<span class="w"> </span>leave<span class="w"> </span>--force
+</span><span id="__span-52-2"><a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>docker<span class="w"> </span>volume<span class="w"> </span>rm<span class="w"> </span>tokokita_data-katalog<span class="w"> </span>tokokita_data-pesanan<span class="w"> </span>tokokita_data-rabbitmq
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-53-1"><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>Node left the swarm.
+</span><span id="__span-53-2"><a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>tokokita_data-katalog
+</span><span id="__span-53-3"><a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>tokokita_data-pesanan
+</span><span id="__span-53-4"><a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>tokokita_data-rabbitmq
+</span></code></pre></div>
+<h2 id="11-bersih-bersih">11. Bersih-bersih<a class="headerlink" href="#11-bersih-bersih" title="Permanent link">&para;</a></h2>
+<p>Jika Anda <strong>langsung lanjut ke Lab 17</strong>, biarkan cluster berjalan dan cukup hapus service latihan:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-54-1"><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>service<span class="w"> </span>rm<span class="w"> </span>web
+</span><span id="__span-54-2"><a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>manager1<span class="w"> </span>docker<span class="w"> </span>network<span class="w"> </span>rm<span class="w"> </span>tokonet
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-55-1"><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>web
+</span><span id="__span-55-2"><a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>tokonet
+</span></code></pre></div>
+<p>Jika tidak, hapus seluruh cluster (dari folder <code>latihan/lab-16</code>):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-56-1"><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-57-1"><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a> Container manager1 Removed
+</span><span id="__span-57-2"><a id="__codelineno-57-2" name="__codelineno-57-2" href="#__codelineno-57-2"></a> Container worker2 Removed
+</span><span id="__span-57-3"><a id="__codelineno-57-3" name="__codelineno-57-3" href="#__codelineno-57-3"></a> Container worker1 Removed
+</span><span id="__span-57-4"><a id="__codelineno-57-4" name="__codelineno-57-4" href="#__codelineno-57-4"></a> Network lab-16_default Removed
+</span><span id="__span-57-5"><a id="__codelineno-57-5" name="__codelineno-57-5" href="#__codelineno-57-5"></a> Volume lab-16_data-manager1 Removed
+</span><span id="__span-57-6"><a id="__codelineno-57-6" name="__codelineno-57-6" href="#__codelineno-57-6"></a> Volume lab-16_data-worker2 Removed
+</span><span id="__span-57-7"><a id="__codelineno-57-7" name="__codelineno-57-7" href="#__codelineno-57-7"></a> Volume lab-16_data-worker1 Removed
+</span></code></pre></div>
+<p>Volume ikut dihapus, sehingga status Swarm hilang. Lain kali, ulangi dari bagian 2.</p>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Label node.</strong> Beri label <code>docker node update --label-add zona=a worker1</code>, lalu buat service dengan <code>--constraint node.labels.zona==a</code>. Di node mana saja task-nya berjalan?</li>
+<li><strong>Mode global.</strong> Buat service dengan <code>--mode global</code> (tanpa <code>--replicas</code>). Berapa task yang dibuat? Untuk apa mode ini cocok? (Petunjuk: ingat cAdvisor di Lab 14.)</li>
+<li><strong>Manager kedua.</strong> Ambil token manager (<code>docker swarm join-token -q manager</code>), keluarkan <code>worker2</code> dari swarm (<code>docker exec worker2 docker swarm leave</code>), lalu gabungkan lagi sebagai manager. <code>docker node ls</code> kini menampilkan <strong>dua</strong> baris <code>worker2</code>: entri lama tidak hilang sendiri. Kenapa jumlah manager sebaiknya ganjil (1, 3, 5)? Setelah selesai, kembalikan seperti semula (sebelum Latihan 4 dan Lab 17): hapus dulu entri lama dengan <code>docker node rm &lt;ID&gt;</code> (pakai ID baris <code>worker2</code> tanpa <code>MANAGER STATUS</code>; selama ada dua baris, nama <code>worker2</code> ditolak karena ambigu; tunggu ± 10 detik sampai baris itu berstatus <code>Down</code>, sebelumnya ditolak dengan <code>is not down and can't be removed</code>), lalu <code>docker node demote worker2</code>. Pastikan <code>docker info --format "{{.Swarm.Managers}}"</code> sudah menampilkan <code>1</code> sebelum Latihan 4; jika <code>manager1</code> dimatikan sebelum demote selesai, cluster kehilangan <em>quorum</em> (<code>The swarm does not have a leader</code>) dan harus dibuat ulang.</li>
+<li>Ulangi bagian 9, tetapi kali ini matikan <code>manager1</code>. Apa yang terjadi pada <code>curl.exe -s http://localhost:8090</code>? Bisakah Anda menjalankan <code>docker exec worker1 docker service ls</code>?</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Kenapa <code>curl</code> ke port 8091 (<code>worker2</code>) tetap dijawab walaupun tidak ada replika di <code>worker2</code>?</summary>
+<p>Routing mesh: port yang dipublikasikan service terbuka di semua node, dan request diteruskan ke node yang menjalankan replikanya.</p>
+</details>
+<details class="question">
+<summary>2. Apa beda <code>drain</code> dan node mati?</summary>
+<p><code>drain</code> direncanakan: Swarm memindahkan task dengan rapi sebelum node dirawat. Node mati tidak direncanakan: Swarm baru bereaksi setelah mendeteksi node hilang, dan task di node itu dijalankan ulang di tempat lain.</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Cluster di lab ini berjalan di satu laptop. Jika laptop mati, semua node mati. Apa yang dibutuhkan agar cluster Swarm benar-benar tahan terhadap kegagalan?</strong></p>
+</blockquote>
+<p>Petunjuk: pikirkan node di mesin fisik (atau data center) yang berbeda, jumlah manager, dan di mana data database disimpan jika container-nya bisa berpindah node.</p>
+<h2 id="selanjutnya">Selanjutnya<a class="headerlink" href="#selanjutnya" title="Permanent link">&para;</a></h2>
+<p>Di <a href="../lab-17-stack/">Lab 17</a>, TokoKita dipindahkan ke cluster ini dengan <code>docker stack deploy</code>, lengkap dengan secrets, rolling update, dan rollback otomatis.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../lab-15-tracing/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 15 · Tracing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                15 · Tracing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../lab-17-stack/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 17 · Deploy ke Swarm">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                17 · Deploy ke Swarm
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2119 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/lab-11-tokokita/">
+      
+      
+        <link rel="prev" href="../bab-10-develop/">
+      
+      
+        <link rel="next" href="../lab-12-rabbitmq/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>11 · TokoKita Pertama - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-11-tokokita-pertama-dua-microservice" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              11 · TokoKita Pertama
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-06-dockerfile/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-08-publish/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-isi-folder-latihanlab-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Isi folder latihan/lab-11
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Isi folder latihan/lab-11">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-service-katalog-fastapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Service katalog (FastAPI)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-service-pesanan-express" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Service pesanan (Express)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-dockerfile-dengan-healthcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Dockerfile dengan HEALTHCHECK
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-composeyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.4 compose.yaml
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-jalankan-tokokita" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Jalankan TokoKita
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-uji-service-katalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Uji service katalog
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Uji service katalog">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-dokumentasi-openapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.1 Dokumentasi OpenAPI
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-menambah-produk-dengan-curlexe" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.2 Menambah produk dengan curl.exe
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-uji-service-pesanan-service-memanggil-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Uji service pesanan: service memanggil service
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Uji service pesanan: service memanggil service">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-satu-service-satu-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1 Satu service, satu database
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-rusak-perbaiki" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Rusak &amp; perbaiki
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Rusak & perbaiki">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-database-pesanan-mati" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Database pesanan mati
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-berhenti-dengan-rapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 Berhenti dengan rapi
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-12-rabbitmq/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-13-traefik/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-15-tracing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-16-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-isi-folder-latihanlab-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Isi folder latihan/lab-11
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Isi folder latihan/lab-11">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-service-katalog-fastapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Service katalog (FastAPI)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-service-pesanan-express" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Service pesanan (Express)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-dockerfile-dengan-healthcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Dockerfile dengan HEALTHCHECK
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-composeyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.4 compose.yaml
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-jalankan-tokokita" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Jalankan TokoKita
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-uji-service-katalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Uji service katalog
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Uji service katalog">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-dokumentasi-openapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.1 Dokumentasi OpenAPI
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-menambah-produk-dengan-curlexe" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.2 Menambah produk dengan curl.exe
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-uji-service-pesanan-service-memanggil-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Uji service pesanan: service memanggil service
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Uji service pesanan: service memanggil service">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-satu-service-satu-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1 Satu service, satu database
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-rusak-perbaiki" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Rusak &amp; perbaiki
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Rusak & perbaiki">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-database-pesanan-mati" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Database pesanan mati
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-berhenti-dengan-rapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 Berhenti dengan rapi
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-11-tokokita-pertama-dua-microservice">Lab 11 · TokoKita Pertama: Dua Microservice<a class="headerlink" href="#lab-11-tokokita-pertama-dua-microservice" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> <a href="../bab-06-dockerfile/">Lab 6</a> (Dockerfile), <a href="../bab-09-compose/">Lab 9</a> (Compose), folder <code>latihan/lab-11</code>.</p>
+<p>Mulai lab ini kita membangun satu aplikasi sungguhan, sedikit demi sedikit, sampai berjalan di cluster: <strong>TokoKita</strong>, sebuah toko online. Di lab ini TokoKita baru punya dua service:</p>
+<ul>
+<li><strong>katalog</strong>: daftar produk dan harga. Ditulis dengan <strong>Python + FastAPI</strong>.</li>
+<li><strong>pesanan</strong>: mencatat pesanan pelanggan. Ditulis dengan <strong>Node.js + Express</strong>.</li>
+</ul>
+<p>Dua bahasa yang berbeda dalam satu aplikasi bukan kebetulan. Inilah salah satu kelebihan microservice: setiap tim boleh memilih teknologi yang paling cocok, karena service hanya berkomunikasi lewat HTTP. Laptop Anda tetap tidak perlu Python maupun Node.js; semuanya berjalan di container.</p>
+<p><strong>Tujuan:</strong> menjalankan dua service berbeda bahasa, masing-masing dengan database sendiri, yang saling memanggil lewat HTTP dan start dalam urutan yang benar.</p>
+<hr />
+<h2 id="1-arsitektur">1. Arsitektur<a class="headerlink" href="#1-arsitektur" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    U([curl.exe / browser]) --&gt;|"localhost:8001"| K["katalog&lt;br/&gt;Python · FastAPI&lt;br/&gt;port 8000"]
+    U --&gt;|"localhost:8002"| P["pesanan&lt;br/&gt;Node.js · Express&lt;br/&gt;port 3000"]
+    P --&gt;|"GET http://katalog:8000/produk/1"| K
+    K --&gt; DK[("db-katalog&lt;br/&gt;PostgreSQL")]
+    P --&gt; DP[("db-pesanan&lt;br/&gt;PostgreSQL")]</code></pre>
+<p>Perhatikan dua hal:</p>
+<ul>
+<li>Setiap service punya <strong>database sendiri</strong>. <code>pesanan</code> tidak boleh membaca tabel <code>produk</code> langsung; ia harus <strong>bertanya</strong> ke <code>katalog</code> lewat API. Dengan begitu tim katalog bebas mengubah struktur tabelnya tanpa merusak service lain.</li>
+<li><code>pesanan</code> memanggil <code>katalog</code> dengan alamat <code>http://katalog:8000</code>, yaitu <strong>nama service + port container</strong>, persis seperti <code>web-a:80</code> di Lab 5.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Bahasa / image</th>
+<th>Port di laptop</th>
+<th>Port container</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>katalog</code></td>
+<td>Python 3.13 + FastAPI</td>
+<td>8001</td>
+<td>8000</td>
+<td><code>db-katalog</code> (PostgreSQL 17)</td>
+</tr>
+<tr>
+<td><code>pesanan</code></td>
+<td>Node.js 24 + Express</td>
+<td>8002</td>
+<td>3000</td>
+<td><code>db-pesanan</code> (PostgreSQL 17)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-isi-folder-latihanlab-11">2. Isi folder <code>latihan/lab-11</code><a class="headerlink" href="#2-isi-folder-latihanlab-11" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lab-11/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── compose.yaml
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── katalog/
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   ├── Dockerfile
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   ├── requirements.txt
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   ├── init.sql          # tabel produk + data awal (seed)
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   └── main.py
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── pesanan/
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│   ├── Dockerfile
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│   ├── package.json
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│   ├── init.sql          # tabel pesanan
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│   └── index.js
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>└── contoh/               # body JSON untuk diuji dengan curl.exe
+</span></code></pre></div>
+<h3 id="21-service-katalog-fastapi">2.1 Service katalog (FastAPI)<a class="headerlink" href="#21-service-katalog-fastapi" title="Permanent link">&para;</a></h3>
+<p>Bagian terpenting dari <code>katalog/main.py</code>:</p>
+<div class="language-python highlight"><span class="filename">katalog/main.py (potongan)</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">DATABASE_URL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"DATABASE_URL"</span><span class="p">,</span> <span class="s2">"postgresql://katalog:rahasia@db-katalog/katalog"</span><span class="p">)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">pool</span> <span class="o">=</span> <span class="n">ConnectionPool</span><span class="p">(</span><span class="n">DATABASE_URL</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="nb">open</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"row_factory"</span><span class="p">:</span> <span class="n">dict_row</span><span class="p">})</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Katalog TokoKita"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1.0.0"</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/health"</span><span class="p">)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">health</span><span class="p">():</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">with</span> <span class="n">pool</span><span class="o">.</span><span class="n">connection</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT 1"</span><span class="p">)</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"ok"</span><span class="p">}</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/produk/</span><span class="si">{produk_id}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">ambil_produk</span><span class="p">(</span><span class="n">produk_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="k">with</span> <span class="n">pool</span><span class="o">.</span><span class="n">connection</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="n">produk</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT * FROM produk WHERE id = </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="p">(</span><span class="n">produk_id</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="k">if</span> <span class="n">produk</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Produk tidak ditemukan"</span><span class="p">)</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="k">return</span> <span class="n">produk</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Fungsi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /</code></td>
+<td>Nama service dan hostname container</td>
+</tr>
+<tr>
+<td><code>GET /health</code></td>
+<td><code>{"status":"ok"}</code> jika database bisa dihubungi</td>
+</tr>
+<tr>
+<td><code>GET /produk</code></td>
+<td>Semua produk</td>
+</tr>
+<tr>
+<td><code>GET /produk/{id}</code></td>
+<td>Satu produk, atau 404</td>
+</tr>
+<tr>
+<td><code>POST /produk</code></td>
+<td>Tambah produk (<code>nama</code>, <code>harga</code>, <code>stok</code>)</td>
+</tr>
+<tr>
+<td><code>GET /docs</code></td>
+<td>Dokumentasi OpenAPI (Swagger UI), dibuat otomatis oleh FastAPI</td>
+</tr>
+</tbody>
+</table>
+<p>Data awal tidak dimasukkan oleh kode Python, melainkan oleh <code>katalog/init.sql</code>. Image <code>postgres</code> menjalankan semua file di folder <code>/docker-entrypoint-initdb.d/</code> <strong>satu kali</strong>, saat volume database masih kosong:</p>
+<div class="language-sql highlight"><span class="filename">katalog/init.sql (potongan)</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">produk</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="n">id</span><span class="w">    </span><span class="nb">SERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="n">nama</span><span class="w">  </span><span class="nb">TEXT</span><span class="w">    </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="n">harga</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="n">stok</span><span class="w">  </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">);</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">produk</span><span class="w"> </span><span class="p">(</span><span class="n">nama</span><span class="p">,</span><span class="w"> </span><span class="n">harga</span><span class="p">,</span><span class="w"> </span><span class="n">stok</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="p">(</span><span class="s1">'Kaos Polos Hitam'</span><span class="p">,</span><span class="w"> </span><span class="mi">75000</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">),</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="p">(</span><span class="s1">'Topi Baseball'</span><span class="p">,</span><span class="w"> </span><span class="mi">55000</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">),</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="p">(</span><span class="s1">'Tumbler 500 ml'</span><span class="p">,</span><span class="w"> </span><span class="mi">120000</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">),</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="p">(</span><span class="s1">'Tas Kanvas'</span><span class="p">,</span><span class="w"> </span><span class="mi">95000</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span></code></pre></div>
+<h3 id="22-service-pesanan-express">2.2 Service pesanan (Express)<a class="headerlink" href="#22-service-pesanan-express" title="Permanent link">&para;</a></h3>
+<p>Inti dari <code>pesanan/index.js</code> adalah <code>POST /pesanan</code>, yang <strong>memanggil service lain</strong> sebelum menyimpan:</p>
+<div class="language-javascript highlight"><span class="filename">pesanan/index.js (potongan)</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">KATALOG_URL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">KATALOG_URL</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"http://katalog:8000"</span><span class="p">;</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/pesanan"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">pelanggan</span><span class="p">,</span><span class="w"> </span><span class="nx">produk_id</span><span class="p">,</span><span class="w"> </span><span class="nx">jumlah</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="c1">// … validasi input …</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="c1">// 1. Tanya service katalog lewat HTTP: produknya ada? berapa harganya?</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">respon</span><span class="p">;</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="nx">respon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">KATALOG_URL</span><span class="si">}</span><span class="sb">/produk/</span><span class="si">${</span><span class="nx">produk_id</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">signal</span><span class="o">:</span><span class="w"> </span><span class="nx">AbortSignal</span><span class="p">.</span><span class="nx">timeout</span><span class="p">(</span><span class="mf">2000</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">503</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="s2">"Service katalog tidak bisa dihubungi"</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">respon</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">404</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="s2">"Produk tidak ada di katalog"</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">respon</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">502</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="s2">"Katalog mengembalikan error"</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">produk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">respon</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">produk</span><span class="p">.</span><span class="nx">stok</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">jumlah</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">409</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="s2">"Stok tidak cukup"</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span><span class="c1">// 2. Simpan pesanan di database milik service pesanan sendiri</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">produk</span><span class="p">.</span><span class="nx">harga</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">jumlah</span><span class="p">;</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">  </span><span class="p">...</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="p">});</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Fungsi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /</code></td>
+<td>Nama service dan hostname container</td>
+</tr>
+<tr>
+<td><code>GET /health</code></td>
+<td><code>{"status":"ok"}</code> jika database bisa dihubungi</td>
+</tr>
+<tr>
+<td><code>GET /pesanan</code></td>
+<td>Semua pesanan</td>
+</tr>
+<tr>
+<td><code>GET /pesanan/{id}</code></td>
+<td>Satu pesanan, 404 jika tidak ada, 400 jika <code>id</code> bukan angka</td>
+</tr>
+<tr>
+<td><code>POST /pesanan</code></td>
+<td>Buat pesanan (<code>pelanggan</code>, <code>produk_id</code>, <code>jumlah</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>AbortSignal.timeout(2000)</code> penting: tanpa batas waktu, pesanan akan menunggu sangat lama jika katalog macet. Di microservice, <strong>setiap panggilan ke service lain harus punya timeout</strong>.</p>
+<p>Selain logika bisnis, <code>index.js</code> punya tiga pengaman kecil. Ketiganya tidak terlihat saat semuanya lancar, tetapi menentukan apa yang terjadi saat ada yang rusak:</p>
+<div class="language-javascript highlight"><span class="filename">pesanan/index.js (potongan, tanpa komentar)</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nx">db</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`[pesanan] Koneksi database terputus: </span><span class="si">${</span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">500</span><span class="p">;</span><span class="w"> </span><span class="c1">// body JSON yang rusak: 400</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">status</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">500</span><span class="p">)</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`[pesanan] </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">originalUrl</span><span class="si">}</span><span class="sb"> gagal: </span><span class="si">${</span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="nx">status</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">500</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"Request tidak valid"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Terjadi kesalahan di service pesanan"</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">});</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"SIGTERM"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"[pesanan] SIGTERM diterima, berhenti dengan rapi..."</span><span class="p">);</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nx">server</span><span class="p">.</span><span class="nx">close</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">end</span><span class="p">().</span><span class="k">finally</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">143</span><span class="p">)));</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">});</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Pengaman</th>
+<th>Tanpa pengaman ini</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db.on("error", ...)</code></td>
+<td>Saat database mati, <code>pg</code> melempar event <code>error</code> yang tidak ditangani, Node.js keluar dengan exit code 1, dan container <code>pesanan</code> ikut mati</td>
+</tr>
+<tr>
+<td>Error handler <code>app.use((err, ...) =&gt; ...)</code></td>
+<td>Express membalas <code>500</code> berupa halaman HTML berisi stack trace, yang membocorkan detail kode ke pengguna</td>
+</tr>
+<tr>
+<td><code>process.on("SIGTERM", ...)</code></td>
+<td><code>docker compose stop</code> lambat dan berakhir dengan mematikan paksa; dibuktikan di <a href="#62-berhenti-dengan-rapi">§6.2</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-dockerfile-dengan-healthcheck">2.3 Dockerfile dengan HEALTHCHECK<a class="headerlink" href="#23-dockerfile-dengan-healthcheck" title="Permanent link">&para;</a></h3>
+<p>Kedua Dockerfile mirip dengan Lab 6, ditambah instruksi <code>HEALTHCHECK</code>: perintah yang dijalankan Docker secara berkala untuk menanyakan "apakah aplikasimu sehat?".</p>
+<div class="language-dockerfile highlight"><span class="filename">katalog/Dockerfile</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.13.18-slim</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>.
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">8000</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c"># Healthcheck memakai Python, karena image slim tidak berisi curl</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="k">HEALTHCHECK</span><span class="w"> </span>--interval<span class="o">=</span>5s<span class="w"> </span>--timeout<span class="o">=</span>3s<span class="w"> </span>--retries<span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="k">CMD</span><span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"uvicorn"</span><span class="p">,</span><span class="w"> </span><span class="s2">"main:app"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--host"</span><span class="p">,</span><span class="w"> </span><span class="s2">"0.0.0.0"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--port"</span><span class="p">,</span><span class="w"> </span><span class="s2">"8000"</span><span class="p">]</span>
+</span></code></pre></div>
+<p><code>pesanan/Dockerfile</code> sama polanya, dengan <code>FROM node:24.23.0-alpine</code>, <code>npm install</code>, dan healthcheck <code>wget -qO- http://localhost:3000/health</code>.</p>
+<h3 id="24-composeyaml">2.4 <code>compose.yaml</code><a class="headerlink" href="#24-composeyaml" title="Permanent link">&para;</a></h3>
+<div class="language-yaml highlight"><span class="filename">compose.yaml (potongan)</span><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">services</span><span class="p">:</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">db-katalog</span><span class="p">:</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres:17.12-alpine</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">      </span><span class="nt">POSTGRES_DB</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">katalog</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">      </span><span class="nt">POSTGRES_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">katalog</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">      </span><span class="nt">POSTGRES_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rahasia</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data-katalog:/var/lib/postgresql/data</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./katalog/init.sql:/docker-entrypoint-initdb.d/init.sql:ro</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"CMD"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"pg_isready"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-U"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"katalog"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-d"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"katalog"</span><span class="p p-Indicator">]</span>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span><span class="nt">katalog</span><span class="p">:</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./katalog</span>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">      </span><span class="nt">DATABASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql://katalog:rahasia@db-katalog:5432/katalog</span>
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"8001:8000"</span>
+</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="w">      </span><span class="nt">db-katalog</span><span class="p">:</span>
+</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+</span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>
+</span><span id="__span-6-26"><a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="w">  </span><span class="c1"># db-pesanan: sama seperti db-katalog, dengan nama pesanan</span>
+</span><span id="__span-6-27"><a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>
+</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="w">  </span><span class="nt">pesanan</span><span class="p">:</span>
+</span><span id="__span-6-29"><a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./pesanan</span>
+</span><span id="__span-6-30"><a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-6-31"><a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a><span class="w">      </span><span class="nt">DATABASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql://pesanan:rahasia@db-pesanan:5432/pesanan</span>
+</span><span id="__span-6-32"><a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a><span class="w">      </span><span class="nt">KATALOG_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://katalog:8000</span>
+</span><span id="__span-6-33"><a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-6-34"><a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"8002:3000"</span>
+</span><span id="__span-6-35"><a id="__codelineno-6-35" name="__codelineno-6-35" href="#__codelineno-6-35"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+</span><span id="__span-6-36"><a id="__codelineno-6-36" name="__codelineno-6-36" href="#__codelineno-6-36"></a><span class="w">      </span><span class="nt">db-pesanan</span><span class="p">:</span>
+</span><span id="__span-6-37"><a id="__codelineno-6-37" name="__codelineno-6-37" href="#__codelineno-6-37"></a><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+</span><span id="__span-6-38"><a id="__codelineno-6-38" name="__codelineno-6-38" href="#__codelineno-6-38"></a><span class="w">      </span><span class="nt">katalog</span><span class="p">:</span>
+</span><span id="__span-6-39"><a id="__codelineno-6-39" name="__codelineno-6-39" href="#__codelineno-6-39"></a><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+</span></code></pre></div>
+<p>Di Lab 9 kita melihat bahwa <code>depends_on</code> biasa hanya mengatur <strong>urutan start</strong>. Dengan <code>condition: service_healthy</code>, Compose <strong>menunggu</strong> sampai healthcheck service itu lulus. Urutannya menjadi: kedua database sehat → <code>katalog</code> start dan sehat → baru <code>pesanan</code> start.</p>
+<h2 id="3-jalankan-tokokita">3. Jalankan TokoKita<a class="headerlink" href="#3-jalankan-tokokita" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini (dari folder <code>latihan/lab-11</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>--wait
+</span></code></pre></div>
+</div>
+<p>Build pertama butuh 1-2 menit. <code>--wait</code> membuat perintah baru selesai setelah semua service <code>healthy</code>. Perhatikan urutannya di output:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a> Container lab-11-db-katalog-1 Healthy
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a> Container lab-11-db-pesanan-1 Healthy
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a> Container lab-11-katalog-1 Started
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a> Container lab-11-katalog-1 Healthy
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a> Container lab-11-pesanan-1 Started
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>...
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>NAME                  IMAGE                   COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>lab-11-db-katalog-1   postgres:17.12-alpine   "docker-entrypoint.s…"   db-katalog   18 seconds ago   Up 17 seconds (healthy)   5432/tcp
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>lab-11-db-pesanan-1   postgres:17.12-alpine   "docker-entrypoint.s…"   db-pesanan   18 seconds ago   Up 17 seconds (healthy)   5432/tcp
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>lab-11-katalog-1      lab-11-katalog          "uvicorn main:app --…"   katalog      18 seconds ago   Up 11 seconds (healthy)   0.0.0.0:8001-&gt;8000/tcp, [::]:8001-&gt;8000/tcp
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>lab-11-pesanan-1      lab-11-pesanan          "docker-entrypoint.s…"   pesanan      18 seconds ago   Up 6 seconds (healthy)    0.0.0.0:8002-&gt;3000/tcp, [::]:8002-&gt;3000/tcp
+</span></code></pre></div>
+<p>Kolom <code>STATUS</code> menampilkan hasil healthcheck: <code>health: starting</code>, lalu <code>healthy</code> (atau <code>unhealthy</code>).</p>
+<h2 id="4-uji-service-katalog">4. Uji service katalog<a class="headerlink" href="#4-uji-service-katalog" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8001/
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8001/health
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8001/produk
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8001/produk/2
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>{"service":"katalog","hostname":"9574851aef57"}
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>{"status":"ok"}
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>[{"id":1,"nama":"Kaos Polos Hitam","harga":75000,"stok":50},{"id":2,"nama":"Topi Baseball","harga":55000,"stok":20},{"id":3,"nama":"Tumbler 500 ml","harga":120000,"stok":15},{"id":4,"nama":"Tas Kanvas","harga":95000,"stok":0}]
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>{"id":2,"nama":"Topi Baseball","harga":55000,"stok":20}
+</span></code></pre></div>
+<p>Produk yang tidak ada menghasilkan <strong>status 404</strong>. Opsi <code>-i</code> menampilkan header respons:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>-i<span class="w"> </span>http://localhost:8001/produk/99
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>HTTP/1.1 404 Not Found
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>date: Wed, 02 Dec 2026 08:07:05 GMT
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>server: uvicorn
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>content-length: 35
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>content-type: application/json
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>{"detail":"Produk tidak ditemukan"}
+</span></code></pre></div>
+<h3 id="41-dokumentasi-openapi">4.1 Dokumentasi OpenAPI<a class="headerlink" href="#41-dokumentasi-openapi" title="Permanent link">&para;</a></h3>
+<p>Buka <a href="http://localhost:8001/docs">http://localhost:8001/docs</a>. FastAPI membuat halaman dokumentasi (Swagger UI) <strong>otomatis</strong> dari kode: semua endpoint, parameter, dan format datanya. Klik <code>POST /produk</code> → <strong>Try it out</strong>, isi body, lalu <strong>Execute</strong>. Spesifikasi mentahnya ada di <a href="http://localhost:8001/openapi.json">http://localhost:8001/openapi.json</a>; file inilah yang biasa dibagikan ke tim lain sebagai "kontrak" API.</p>
+<h3 id="42-menambah-produk-dengan-curlexe">4.2 Menambah produk dengan <code>curl.exe</code><a class="headerlink" href="#42-menambah-produk-dengan-curlexe" title="Permanent link">&para;</a></h3>
+<p>Body JSON paling aman ditulis di file, karena PowerShell dan bash memperlakukan tanda kutip secara berbeda. Folder <code>contoh/</code> sudah berisi beberapa file:</p>
+<div class="language-json highlight"><span class="filename">contoh/produk-baru.json</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"nama"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Stiker Laptop"</span><span class="p">,</span><span class="w"> </span><span class="nt">"harga"</span><span class="p">:</span><span class="w"> </span><span class="mi">15000</span><span class="p">,</span><span class="w"> </span><span class="nt">"stok"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/produk-baru.json"</span><span class="w"> </span>http://localhost:8001/produk
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>{"id":5,"nama":"Stiker Laptop","harga":15000,"stok":100}
+</span></code></pre></div>
+<p><code>--json @file</code> mengirim isi file sebagai body dan otomatis memasang header <code>Content-Type: application/json</code> (method-nya otomatis <code>POST</code>). Tanda kutip di <code>"@contoh/..."</code> <strong>wajib</strong> di PowerShell, karena <code>@</code> di awal kata punya arti khusus di sana.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 1</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>GET /produk</code> menampilkan 4 produk (5 setelah Anda menambah stiker)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <a href="http://localhost:8001/docs">http://localhost:8001/docs</a> menampilkan Swagger UI</li>
+</ul>
+</div>
+<h2 id="5-uji-service-pesanan-service-memanggil-service">5. Uji service pesanan: service memanggil service<a class="headerlink" href="#5-uji-service-pesanan-service-memanggil-service" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/health
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8002/pesanan
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>{"status":"ok"}
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T01:54:40.256Z"}
+</span></code></pre></div>
+<p>Anda hanya mengirim <code>produk_id: 1</code> dan <code>jumlah: 2</code>. Nama produk dan <code>total</code> (2 × 75.000) didapat <code>pesanan</code> dengan <strong>bertanya ke <code>katalog</code></strong>. Buktinya ada di log katalog:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>katalog<span class="w"> </span>--tail<span class="w"> </span><span class="m">3</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>katalog-1  | INFO:     172.19.0.5:52746 - "GET /produk/1 HTTP/1.1" 200 OK
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>katalog-1  | INFO:     127.0.0.1:51350 - "GET /health HTTP/1.1" 200 OK
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>katalog-1  | INFO:     127.0.0.1:55436 - "GET /health HTTP/1.1" 200 OK
+</span></code></pre></div>
+<p>Request <code>GET /produk/1</code> itu datang dari IP container <code>pesanan</code>, bukan dari laptop. Baris <code>/health</code> dari <code>127.0.0.1</code> adalah healthcheck Docker yang berjalan setiap 5 detik.</p>
+<p>Sekarang coba tiga kasus gagal, lalu lihat daftar pesanan:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-salah.json"</span><span class="w"> </span>http://localhost:8002/pesanan
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-stok-habis.json"</span><span class="w"> </span>http://localhost:8002/pesanan
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/pesanan/abc
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/pesanan
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>{"detail":"Produk tidak ada di katalog"}
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>{"detail":"Stok tidak cukup"}
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>{"detail":"id pesanan harus berupa angka"}
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>[{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T01:54:40.256Z"}]
+</span></code></pre></div>
+<p>Pesanan yang gagal tidak tersimpan.</p>
+<h3 id="51-satu-service-satu-database">5.1 Satu service, satu database<a class="headerlink" href="#51-satu-service-satu-database" title="Permanent link">&para;</a></h3>
+<p>Lihat isi kedua database:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>db-pesanan<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>pesanan<span class="w"> </span>-c<span class="w"> </span><span class="s2">"\dt"</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>db-katalog<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>katalog<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT id, nama, harga, stok FROM produk"</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>         List of relations
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a> Schema |  Name   | Type  |  Owner
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>--------+---------+-------+---------
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a> public | pesanan | table | pesanan
+</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>(1 row)
+</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
+</span><span id="__span-25-7"><a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a> id |       nama       | harga  | stok
+</span><span id="__span-25-8"><a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>----+------------------+--------+------
+</span><span id="__span-25-9"><a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>  1 | Kaos Polos Hitam |  75000 |   50
+</span><span id="__span-25-10"><a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>  2 | Topi Baseball    |  55000 |   20
+</span><span id="__span-25-11"><a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>  3 | Tumbler 500 ml   | 120000 |   15
+</span><span id="__span-25-12"><a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a>  4 | Tas Kanvas       |  95000 |    0
+</span><span id="__span-25-13"><a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>  5 | Stiker Laptop    |  15000 |  100
+</span><span id="__span-25-14"><a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a>(5 rows)
+</span></code></pre></div>
+<p>Database pesanan <strong>tidak punya tabel produk</strong>. Ia menyimpan salinan <code>nama_produk</code> dan <code>total</code> pada saat pesanan dibuat, sehingga riwayat pesanan tetap benar walaupun harga di katalog berubah besok.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 2</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>POST /pesanan</code> berhasil dan <code>total</code> dihitung dari harga di katalog</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Log katalog menunjukkan request dari service pesanan</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Error umum</p>
+<p><strong><code>curl: (52) Empty reply from server</code> atau <code>Connection refused</code> di port 8002</strong>
+:   <code>pesanan</code> belum start karena menunggu <code>katalog</code> sehat. Tunggu beberapa detik, lalu cek <code>docker compose ps</code>.</p>
+<p><strong><code>{"detail":"Service katalog tidak bisa dihubungi"}</code> padahal katalog berjalan</strong>
+:   Cek <code>KATALOG_URL</code> di <code>compose.yaml</code>. Harus <code>http://katalog:8000</code> (port <strong>container</strong>), bukan <code>localhost:8001</code>. Di dalam container <code>pesanan</code>, <code>localhost</code> adalah container <code>pesanan</code> itu sendiri.</p>
+<p><strong><code>Warning: Couldn't read data from file "contoh/pesanan-1.json"</code></strong>
+:   Anda tidak berada di folder <code>latihan/lab-11</code>. Pindah dulu dengan <code>cd</code>.</p>
+<p><strong>Data awal tidak muncul setelah <code>init.sql</code> diubah</strong>
+:   <code>init.sql</code> hanya dijalankan saat volume masih kosong. Hapus volume dengan <code>docker compose down -v</code>, lalu <code>up</code> lagi.</p>
+</div>
+<h2 id="6-rusak-perbaiki">6. Rusak &amp; perbaiki<a class="headerlink" href="#6-rusak-perbaiki" title="Permanent link">&para;</a></h2>
+<p>Matikan katalog, lalu coba memesan:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>katalog
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8002/pesanan
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/pesanan
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>{"detail":"Service katalog tidak bisa dihubungi"}
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>[{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T01:54:40.256Z"}]
+</span></code></pre></div>
+<p>Membuat pesanan baru gagal dengan pesan yang jelas (bukan menggantung), tetapi <strong>melihat daftar pesanan tetap bisa</strong>, karena data itu milik <code>pesanan</code> sendiri. Di monolith, satu bagian mati sering membuat seluruh aplikasi mati.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--wait<span class="w"> </span>katalog
+</span></code></pre></div>
+<p>Setelah perintah itu selesai (katalog <code>healthy</code>), ulangi <code>POST /pesanan</code>: berhasil lagi.</p>
+<h3 id="61-database-pesanan-mati">6.1 Database pesanan mati<a class="headerlink" href="#61-database-pesanan-mati" title="Permanent link">&para;</a></h3>
+<p>Sekarang matikan database milik <code>pesanan</code> sendiri:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>db-pesanan
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/health
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/pesanan
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w"> </span>pesanan<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Service}}\t{{.Status}}"</span>
+</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>pesanan<span class="w"> </span>--tail<span class="w"> </span><span class="m">2</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>{"status":"error","detail":"getaddrinfo ENOTFOUND db-pesanan"}
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>{"detail":"Terjadi kesalahan di service pesanan"}
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>pesanan Up About a minute (healthy)
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>pesanan-1  | [pesanan] Koneksi database terputus: terminating connection due to administrator command
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>pesanan-1  | [pesanan] GET /pesanan gagal: getaddrinfo ENOTFOUND db-pesanan
+</span></code></pre></div>
+<p><code>/health</code> menjawab <strong>503</strong> dengan <code>"status":"error"</code> (isi <code>detail</code> bisa sedikit berbeda, misalnya <code>EAI_AGAIN</code>), dan request lain mendapat error JSON yang singkat. Detail teknisnya hanya ada di log. Container <code>pesanan</code> <strong>tetap hidup</strong>. Status <code>healthy</code> baru berubah menjadi <code>unhealthy</code> setelah healthcheck gagal 5 kali berturut-turut (± 25 detik).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--wait<span class="w"> </span>db-pesanan
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8002/pesanan
+</span></code></pre></div>
+<p>Daftar pesanan muncul lagi tanpa <code>pesanan</code> di-restart. Pool <code>pg</code> membuat koneksi baru sendiri.</p>
+<h3 id="62-berhenti-dengan-rapi">6.2 Berhenti dengan rapi<a class="headerlink" href="#62-berhenti-dengan-rapi" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>pesanan
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w"> </span>-a<span class="w"> </span>pesanan<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Service}}\t{{.Status}}"</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>pesanan<span class="w"> </span>--tail<span class="w"> </span><span class="m">1</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>pesanan Exited (143) Less than a second ago
+</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>pesanan-1  | [pesanan] SIGTERM diterima, berhenti dengan rapi...
+</span></code></pre></div>
+<p><code>docker compose stop</code> mengirim <strong>SIGTERM</strong>. <code>pesanan</code> menyelesaikan request yang sedang berjalan, menutup koneksi database, lalu keluar dalam waktu kurang dari satu detik. Tanpa handler SIGTERM, perintah yang sama menunggu sampai batas waktu stop habis (default 10 detik; sebagian instalasi Docker Desktop memakai waktu yang lebih singkat), lalu Docker mengirim SIGKILL. Penyebabnya: di container, aplikasi berjalan sebagai <strong>PID 1</strong>, dan Linux tidak memberi PID 1 perilaku bawaan untuk SIGTERM. Jadi aplikasi harus menanganinya sendiri (seperti <code>pesanan</code>), atau pasang <code>init: true</code> pada service di <code>compose.yaml</code> agar proses init kecil menjadi PID 1 dan meneruskan sinyal ke aplikasi.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Artinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exited (143)</code></td>
+<td>128 + 15 (SIGTERM): aplikasi menerima SIGTERM dan berhenti sendiri dengan rapi</td>
+</tr>
+<tr>
+<td><code>Exited (137)</code></td>
+<td>128 + 9 (SIGKILL): aplikasi tidak bereaksi dan dimatikan paksa</td>
+</tr>
+</tbody>
+</table>
+<p><code>pesanan</code> sengaja keluar dengan 143, bukan 0: kode 0 berarti "pekerjaan selesai normal", dan restart policy <code>on-failure</code> (<a href="../bab-09-compose/">Lab 9</a>) tidak menyalakan lagi container yang keluar dengan 0. Dampaknya terlihat di Swarm (<a href="../lab-17-stack/">Lab 17</a>).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>pesanan
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a> Container lab-11-db-pesanan-1 Healthy
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a> Container lab-11-db-katalog-1 Healthy
+</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a> Container lab-11-katalog-1 Healthy
+</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a> Container lab-11-pesanan-1 Started
+</span></code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">Pikirkan</p>
+<p>Service <code>pesanan</code> <strong>bergantung</strong> pada <code>katalog</code> secara langsung (sinkron): jika katalog lambat, pesanan ikut lambat. Di Lab 12 kita melihat cara berkomunikasi yang <strong>tidak</strong> menunggu jawaban.</p>
+</div>
+<h2 id="7-bersih-bersih">7. Bersih-bersih<a class="headerlink" href="#7-bersih-bersih" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>...
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a> Volume lab-11_data-katalog Removed
+</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a> Volume lab-11_data-pesanan Removed
+</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a> Network lab-11_default Removed
+</span></code></pre></div>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Tambahkan endpoint <code>GET /produk/cari?nama=kaos</code> di <code>katalog/main.py</code> yang mencari produk dengan <code>WHERE nama ILIKE %s</code>. Letakkan <strong>sebelum</strong> <code>@app.get("/produk/{produk_id}")</code>: FastAPI mencocokkan route sesuai urutan, dan jika route <code>{produk_id}</code> lebih dulu, <code>cari</code> dianggap <code>produk_id</code> lalu ditolak dengan 422. Build ulang hanya katalog: <code>docker compose up -d --build katalog</code>. Cek endpoint barunya di <code>/docs</code>.</li>
+<li>Buat file <code>contoh/pesanan-2.json</code> untuk memesan 3 tumbler. Berapa <code>total</code>-nya? Cocokkan dengan perhitungan manual.</li>
+<li>Setelah pesanan berhasil, stok di katalog <strong>tidak berkurang</strong>. Rancang (cukup di kertas) endpoint baru di katalog untuk mengurangi stok, lalu pikirkan: apa yang terjadi jika pesanan sudah tersimpan tetapi panggilan pengurangan stok gagal?</li>
+<li>Ubah <code>depends_on</code> milik <code>katalog</code> dan <code>pesanan</code> menjadi daftar biasa tanpa <code>condition: service_healthy</code> (misalnya <code>depends_on: [db-pesanan, katalog]</code>). Jika hanya milik <code>pesanan</code> yang diubah, <code>up -d</code> tetap menunggu <code>db-katalog</code> sehat sehingga semuanya sudah siap. Lalu <code>docker compose down -v</code> dan <code>up -d</code>, dan kirim pesanan secepat mungkin setelah <code>up</code>. Apakah selalu berhasil?</li>
+<li>Beri komentar (<code>//</code>) pada blok <code>process.on("SIGTERM", ...)</code> di <code>pesanan/index.js</code>, build ulang dengan <code>docker compose up -d --build pesanan</code>, lalu ukur lamanya <code>docker compose stop pesanan</code> (PowerShell: <code>Measure-Command { docker compose stop pesanan }</code>, macOS/Linux: <code>time docker compose stop pesanan</code>). Berapa detik, dan apa exit code-nya di <code>docker compose ps -a</code>? Kembalikan handler-nya setelah selesai.</li>
+<li><strong>Isolasi database dengan network.</strong> Saat ini semua service ada di satu network <code>default</code>, jadi service apa pun yang nanti ditambahkan bisa menghubungi kedua database. Di <code>compose.yaml</code>, tambahkan blok <code>networks:</code> tingkat atas berisi <code>backend: {}</code>, beri <code>networks: [backend]</code> pada <code>db-katalog</code> dan <code>db-pesanan</code>, serta <code>networks: [default, backend]</code> pada <code>katalog</code> dan <code>pesanan</code>. Setelah <code>docker compose up -d --wait</code>, bandingkan <code>docker run --rm --network lab-11_default postgres:17.12-alpine pg_isready -h db-katalog</code> dengan <code>--network lab-11_backend</code>.</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Kenapa <code>pesanan</code> tidak langsung membaca tabel <code>produk</code> di database katalog?</summary>
+<p>Agar setiap service bisa berubah dan di-deploy sendiri. Jika dua service berbagi tabel, mengubah struktur tabel di satu service bisa merusak service lain. Data milik katalog hanya boleh diakses lewat API katalog.</p>
+</details>
+<details class="question">
+<summary>2. Di <code>compose.yaml</code>, <code>pesanan</code> memakai <code>http://katalog:8000</code>, tetapi dari laptop kita memakai <code>localhost:8001</code>. Kenapa berbeda?</summary>
+<p><code>8001</code> adalah port yang dipublikasikan ke laptop (<code>ports: "8001:8000"</code>). Antar container di network yang sama, yang dipakai adalah nama service dan port <strong>container</strong> (8000).</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Prinsip <em>database per service</em> membuat data tersebar di banyak database. Apa keuntungan dan kerugiannya dibanding satu database bersama untuk seluruh aplikasi?</strong></p>
+</blockquote>
+<p>Petunjuk: pikirkan laporan "produk terlaris bulan ini" yang butuh data pesanan <strong>dan</strong> data produk. Di mana laporan itu sebaiknya dibuat?</p>
+<h2 id="selanjutnya">Selanjutnya<a class="headerlink" href="#selanjutnya" title="Permanent link">&para;</a></h2>
+<p>Di <a href="../lab-12-rabbitmq/">Lab 12</a>, <code>pesanan</code> belajar <strong>mengumumkan</strong> pesanan baru lewat RabbitMQ, sehingga service lain bisa bereaksi tanpa membuat pelanggan menunggu.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../bab-10-develop/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 10 · Develop dengan Docker">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                10 · Develop dengan Docker
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../lab-12-rabbitmq/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 12 · RabbitMQ">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                12 · RabbitMQ
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>

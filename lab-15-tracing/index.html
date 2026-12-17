@@ -1,0 +1,1755 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/lab-15-tracing/">
+      
+      
+        <link rel="prev" href="../lab-14-metrics-log/">
+      
+      
+        <link rel="next" href="../lab-16-swarm/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>15 · Tracing - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-15-distributed-tracing-dengan-opentelemetry-dan-jaeger" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              15 · Tracing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-06-dockerfile/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-08-publish/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-11-tokokita/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-12-rabbitmq/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-13-traefik/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tujuan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tujuan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-trace-dan-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Trace dan span
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-instrumentasi-otomatis" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Instrumentasi otomatis
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Instrumentasi otomatis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-python-katalog-dan-notifikasi" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 Python: katalog dan notifikasi
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-nodejs-pesanan" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 Node.js: pesanan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-konfigurasi-lewat-environment-variable" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 Konfigurasi lewat environment variable
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-instrumentasi-eksplisit" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Instrumentasi eksplisit
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-jalankan-dan-buat-pesanan" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Jalankan dan buat pesanan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-membaca-trace-di-jaeger-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Membaca trace di Jaeger UI
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-rusak-perbaiki-mencari-sumber-kelambatan" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Rusak &amp; perbaiki: mencari sumber kelambatan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-trace-di-grafana" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Trace di Grafana
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      9. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-16-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tujuan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tujuan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-trace-dan-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Trace dan span
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-instrumentasi-otomatis" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Instrumentasi otomatis
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Instrumentasi otomatis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-python-katalog-dan-notifikasi" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 Python: katalog dan notifikasi
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-nodejs-pesanan" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 Node.js: pesanan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-konfigurasi-lewat-environment-variable" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 Konfigurasi lewat environment variable
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-instrumentasi-eksplisit" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Instrumentasi eksplisit
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-jalankan-dan-buat-pesanan" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Jalankan dan buat pesanan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-membaca-trace-di-jaeger-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Membaca trace di Jaeger UI
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-rusak-perbaiki-mencari-sumber-kelambatan" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Rusak &amp; perbaiki: mencari sumber kelambatan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-trace-di-grafana" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Trace di Grafana
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      9. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-15-distributed-tracing-dengan-opentelemetry-dan-jaeger">Lab 15 · Distributed Tracing dengan OpenTelemetry dan Jaeger<a class="headerlink" href="#lab-15-distributed-tracing-dengan-opentelemetry-dan-jaeger" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> <a href="../lab-14-metrics-log/">Lab 14</a>, folder <code>latihan/lab-15</code>.</p>
+<p>Dashboard di Lab 14 bisa memberi tahu bahwa <code>POST /api/pesanan</code> <strong>lambat</strong>. Tetapi di mana lambatnya? Satu pesanan melewati Traefik, <code>pesanan</code>, database pesanan, <code>katalog</code>, database katalog, RabbitMQ, lalu <code>notifikasi</code>. Log setiap service hanya menceritakan potongannya sendiri, dan sulit dicocokkan satu sama lain.</p>
+<p><strong>Distributed tracing</strong> merekam perjalanan <strong>satu request</strong> melintasi semua service sebagai satu cerita utuh, lengkap dengan durasi setiap langkah. Kita memakai <strong>OpenTelemetry</strong> (standar terbuka untuk mengumpulkan trace) dan <strong>Jaeger</strong> (tempat menyimpan dan menampilkan trace).</p>
+<h2 id="tujuan">Tujuan<a class="headerlink" href="#tujuan" title="Permanent link">&para;</a></h2>
+<p>Mengikuti satu pesanan melintasi <code>pesanan</code>, <code>katalog</code>, dan <code>notifikasi</code> di Jaeger dengan instrumentasi OpenTelemetry otomatis dan eksplisit, lalu memakainya untuk menemukan sumber kelambatan.</p>
+<hr />
+<h2 id="1-trace-dan-span">1. Trace dan span<a class="headerlink" href="#1-trace-dan-span" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Istilah</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trace</strong></td>
+<td>Seluruh perjalanan satu request, diberi satu <strong>trace ID</strong></td>
+</tr>
+<tr>
+<td><strong>Span</strong></td>
+<td>Satu langkah di dalam trace: punya nama, waktu mulai, durasi, dan atribut</td>
+</tr>
+<tr>
+<td><strong>Parent span</strong></td>
+<td>Span yang "memanggil" span lain; membentuk pohon</td>
+</tr>
+<tr>
+<td><strong>Context propagation</strong></td>
+<td>Trace ID ikut dikirim ke service berikutnya, lewat header HTTP <code>traceparent</code> atau header pesan RabbitMQ</td>
+</tr>
+</tbody>
+</table>
+<p>Context propagation adalah kunci. Saat <code>pesanan</code> memanggil <code>katalog</code>, OpenTelemetry menambahkan header seperti ini secara otomatis:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>traceparent: 00-9b3791b7c9ec70cf278aaeeaa9419c8e-5f1c2d3e4a5b6c7d-01
+</span></code></pre></div>
+<p><code>katalog</code> membaca header itu dan mencatat span-nya di bawah trace yang sama.</p>
+<h2 id="2-arsitektur">2. Arsitektur<a class="headerlink" href="#2-arsitektur" title="Permanent link">&para;</a></h2>
+<p>Folder <code>latihan/lab-15</code> berisi semua yang ada di Lab 14 (Traefik, Prometheus, Grafana, Loki, ...), ditambah service <code>jaeger</code> (<code>jaegertracing/jaeger:2.20.0</code>). Jaeger versi 2 menerima trace dalam format <strong>OTLP</strong> (<em>OpenTelemetry Protocol</em>) di port 4318, dan menampilkan UI di port 16686. Data trace disimpan di memori, jadi hilang saat container dihapus; cukup untuk lab.</p>
+<div class="admonition warning">
+<p class="admonition-title">Kenapa bukan Jaeger terbaru?</p>
+<p>Mulai Jaeger 2.21, API HTTP lama (<code>/api/services</code>, <code>/api/traces</code>) dihapus. Data source Jaeger di Grafana 13 masih memakai API itu, sehingga di bagian 8 hasilnya <code>404 Not Found</code>. Karena itu lab ini memakai <code>2.20.0</code>.</p>
+</div>
+<h2 id="3-instrumentasi-otomatis">3. Instrumentasi otomatis<a class="headerlink" href="#3-instrumentasi-otomatis" title="Permanent link">&para;</a></h2>
+<p>"Otomatis" berarti library OpenTelemetry membungkus library yang sudah dipakai aplikasi (FastAPI, psycopg, Express, pg, fetch, amqplib, pika) sehingga setiap request HTTP, query database, dan pesan RabbitMQ otomatis menjadi span. <strong>Logika aplikasi tidak berubah.</strong></p>
+<h3 id="31-python-katalog-dan-notifikasi">3.1 Python: katalog dan notifikasi<a class="headerlink" href="#31-python-katalog-dan-notifikasi" title="Permanent link">&para;</a></h3>
+<p>Tambahan di <code>katalog/requirements.txt</code>:</p>
+<div class="language-text highlight"><span class="filename">katalog/requirements.txt (tambahan)</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>opentelemetry-distro==0.66b2
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>opentelemetry-exporter-otlp-proto-http==1.45.2
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>opentelemetry-instrumentation-fastapi==0.66b2
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>opentelemetry-instrumentation-psycopg==0.66b2
+</span></code></pre></div>
+<p>Lalu aplikasi dijalankan lewat perintah <code>opentelemetry-instrument</code>:</p>
+<div class="language-dockerfile highlight"><span class="filename">katalog/Dockerfile (baris terakhir)</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># opentelemetry-instrument: jalankan uvicorn dengan instrumentasi otomatis (FastAPI, psycopg)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"opentelemetry-instrument"</span><span class="p">,</span><span class="w"> </span><span class="s2">"uvicorn"</span><span class="p">,</span><span class="w"> </span><span class="s2">"main:app"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--host"</span><span class="p">,</span><span class="w"> </span><span class="s2">"0.0.0.0"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--port"</span><span class="p">,</span><span class="w"> </span><span class="s2">"8000"</span><span class="p">]</span>
+</span></code></pre></div>
+<p><code>notifikasi</code> sama, dengan <code>opentelemetry-instrumentation-pika</code> dan <code>CMD ["opentelemetry-instrument", "python", "main.py"]</code>.</p>
+<h3 id="32-nodejs-pesanan">3.2 Node.js: pesanan<a class="headerlink" href="#32-nodejs-pesanan" title="Permanent link">&para;</a></h3>
+<p>Tambahan di <code>pesanan/package.json</code>: <code>@opentelemetry/api</code> dan <code>@opentelemetry/auto-instrumentations-node</code>. Instrumentasi dimuat <strong>sebelum</strong> kode aplikasi dengan opsi <code>--require</code>:</p>
+<div class="language-dockerfile highlight"><span class="filename">pesanan/Dockerfile (baris terakhir)</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># --require: muat instrumentasi otomatis OpenTelemetry SEBELUM kode aplikasi</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"node"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--require"</span><span class="p">,</span><span class="w"> </span><span class="s2">"@opentelemetry/auto-instrumentations-node/register"</span><span class="p">,</span><span class="w"> </span><span class="s2">"index.js"</span><span class="p">]</span>
+</span></code></pre></div>
+<h3 id="33-konfigurasi-lewat-environment-variable">3.3 Konfigurasi lewat environment variable<a class="headerlink" href="#33-konfigurasi-lewat-environment-variable" title="Permanent link">&para;</a></h3>
+<p>Ke mana trace dikirim dan apa nama service-nya diatur di <code>compose.yaml</code>, bukan di kode:</p>
+<div class="language-yaml highlight"><span class="filename">compose.yaml (potongan service katalog)</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">      </span><span class="nt">DATABASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql://katalog:rahasia@db-katalog:5432/katalog</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">      </span><span class="nt">ROOT_PATH</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/api/katalog</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="c1"># OpenTelemetry: kirim trace ke Jaeger lewat OTLP/HTTP</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">OTEL_SERVICE_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">katalog</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://jaeger:4318</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="nt">OTEL_EXPORTER_OTLP_PROTOCOL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http/protobuf</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="nt">OTEL_METRICS_EXPORTER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="nt">OTEL_LOGS_EXPORTER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Variabel</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OTEL_SERVICE_NAME</code></td>
+<td>Nama service yang muncul di Jaeger</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code></td>
+<td>Alamat penerima trace (Jaeger)</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_PROTOCOL</code></td>
+<td><code>http/protobuf</code> = OTLP lewat HTTP port 4318</td>
+</tr>
+<tr>
+<td><code>OTEL_METRICS_EXPORTER</code>, <code>OTEL_LOGS_EXPORTER</code></td>
+<td><code>none</code>: kita hanya mengirim trace; metrik dan log sudah ditangani Lab 14</td>
+</tr>
+<tr>
+<td><code>OTEL_NODE_ENABLED_INSTRUMENTATIONS</code> (pesanan)</td>
+<td><code>http,express,pg,undici,amqplib</code>: hanya library yang kita pakai, agar trace tidak penuh span kecil yang tidak penting</td>
+</tr>
+</tbody>
+</table>
+<p>Variabel-variabel ini adalah standar OpenTelemetry, sama untuk semua bahasa.</p>
+<h2 id="4-instrumentasi-eksplisit">4. Instrumentasi eksplisit<a class="headerlink" href="#4-instrumentasi-eksplisit" title="Permanent link">&para;</a></h2>
+<p>Instrumentasi otomatis tahu ada request HTTP dan query SQL, tetapi tidak tahu <strong>arti bisnisnya</strong>. Untuk itu kita membuat span sendiri.</p>
+<div class="language-python highlight"><span class="filename">katalog/main.py (potongan)</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/produk/</span><span class="si">{produk_id}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">ambil_produk</span><span class="p">(</span><span class="n">produk_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="hll">    <span class="c1"># Span eksplisit: muncul di Jaeger sebagai langkah "cari_produk" beserta atributnya</span>
+</span></span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="hll">    <span class="k">with</span> <span class="n">tracer</span><span class="o">.</span><span class="n">start_as_current_span</span><span class="p">(</span><span class="s2">"cari_produk"</span><span class="p">)</span> <span class="k">as</span> <span class="n">span</span><span class="p">:</span>
+</span></span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">"produk.id"</span><span class="p">,</span> <span class="n">produk_id</span><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="k">with</span> <span class="n">pool</span><span class="o">.</span><span class="n">connection</span><span class="p">()</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="hll">            <span class="n">produk</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT * FROM produk WHERE id = </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="p">(</span><span class="n">produk_id</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+</span></span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">span</span><span class="o">.</span><span class="n">set_attribute</span><span class="p">(</span><span class="s2">"produk.ditemukan"</span><span class="p">,</span> <span class="n">produk</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="language-javascript highlight"><span class="filename">pesanan/index.js (potongan)</span><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="w">  </span><span class="c1">// Span eksplisit: mencatat perhitungan total beserta angkanya di Jaeger</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">span</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tracer</span><span class="p">.</span><span class="nx">startSpan</span><span class="p">(</span><span class="s2">"hitung_total"</span><span class="p">);</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">produk</span><span class="p">.</span><span class="nx">harga</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">jumlah</span><span class="p">;</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nx">span</span><span class="p">.</span><span class="nx">setAttributes</span><span class="p">({</span><span class="w"> </span><span class="s2">"produk.id"</span><span class="o">:</span><span class="w"> </span><span class="nx">produk</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="s2">"pesanan.jumlah"</span><span class="o">:</span><span class="w"> </span><span class="nx">jumlah</span><span class="p">,</span><span class="w"> </span><span class="s2">"pesanan.total"</span><span class="o">:</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nx">span</span><span class="p">.</span><span class="nx">end</span><span class="p">();</span>
+</span></code></pre></div>
+<p><code>tracer</code> dibuat sekali di awal file: <code>trace.get_tracer("katalog")</code> di Python dan <code>trace.getTracer("pesanan")</code> di Node.js. <strong>Atribut</strong> (<code>produk.id</code>, <code>pesanan.total</code>) bisa dipakai untuk mencari trace di Jaeger, misalnya "semua pesanan dengan total di atas 1 juta".</p>
+<h2 id="5-jalankan-dan-buat-pesanan">5. Jalankan dan buat pesanan<a class="headerlink" href="#5-jalankan-dan-buat-pesanan" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini (dari folder <code>latihan/lab-15</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a> Image lab-15-notifikasi Built
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a> Image lab-15-pesanan Built
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a> Image lab-15-katalog Built
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>...
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a> Container lab-15-rabbitmq-1 Healthy
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a> Container lab-15-db-katalog-1 Healthy
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a> Container lab-15-notifikasi-1 Started
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a> Container lab-15-katalog-1 Started
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a> Container lab-15-db-pesanan-1 Healthy
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a> Container lab-15-katalog-1 Healthy
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a> Container lab-15-pesanan-1 Started
+</span></code></pre></div>
+<p>Build pertama lebih lama karena library OpenTelemetry. Tunggu sampai <code>docker compose ps</code> menunjukkan <code>katalog</code> dan <code>pesanan</code> <code>healthy</code>, lalu buat satu pesanan yang berhasil dan satu yang gagal:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8080/api/pesanan
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-salah.json"</span><span class="w"> </span>http://localhost:8080/api/pesanan
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T02:16:20.929Z"}
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>{"detail":"Produk tidak ada di katalog"}
+</span></code></pre></div>
+<h2 id="6-membaca-trace-di-jaeger-ui">6. Membaca trace di Jaeger UI<a class="headerlink" href="#6-membaca-trace-di-jaeger-ui" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini</p>
+<p>Buka <a href="http://localhost:16686">http://localhost:16686</a>. Di panel kiri pilih <strong>Service: <code>pesanan</code></strong>, <strong>Operation: <code>POST /pesanan</code></strong>, lalu klik <strong>Find Traces</strong>.</p>
+</div>
+<p>Klik trace pesanan yang berhasil (status 201). Bagian atasnya menunjukkan:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pesanan: POST /pesanan   Duration 1.0s   Services 3   Depth 6   Total Spans 15
+</span></code></pre></div>
+<p>Pohon span-nya (diringkas, durasi dari percobaan penulis):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pesanan     POST /pesanan                       38.04 ms
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>pesanan       request handler                   27.87 ms
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>pesanan         GET  (fetch ke katalog)         13.58 ms
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>katalog           GET /produk/{produk_id}        3.17 ms
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>katalog             cari_produk                  2.08 ms   &lt;- span eksplisit
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>katalog               SELECT                     1.79 ms
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>pesanan         hitung_total                     0.02 ms   &lt;- span eksplisit
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>pesanan         pg-pool.connect                  0.25 ms
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>pesanan         pg.query:INSERT pesanan          4.32 ms
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>pesanan         publish tokokita                 0.81 ms
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>notifikasi        tokokita receive            1000.54 ms
+</span></code></pre></div>
+<p>Yang patut diperhatikan:</p>
+<ul>
+<li><strong>Tiga service, satu trace.</strong> Span <code>katalog</code> berada di bawah span <code>GET</code> milik <code>pesanan</code> (lewat header <code>traceparent</code>), dan span <code>notifikasi</code> berada di bawah <code>publish tokokita</code> (lewat header pesan RabbitMQ).</li>
+<li><code>POST /pesanan</code> selesai dalam ± 38 ms, tetapi seluruh trace berlangsung ± 1 detik karena <code>notifikasi</code> butuh 1 detik untuk "mengirim email". Pelanggan <strong>tidak</strong> menunggu bagian itu: inilah komunikasi asinkron dari Lab 12, terlihat sebagai gambar.</li>
+<li>Klik span <code>cari_produk</code> atau <code>hitung_total</code> → bagian <strong>Tags</strong> menampilkan atribut <code>produk.id</code>, <code>pesanan.total</code>, dan sebagainya.</li>
+<li>Klik span <code>SELECT</code>: atribut <code>db.statement</code> berisi query SQL yang dijalankan.</li>
+</ul>
+<p>Buka juga trace pesanan yang gagal (<code>produk_id</code> 99): span katalog <code>GET /produk/{produk_id}</code> berisi <code>http.status_code = 404</code>, dan <code>cari_produk</code> berisi <code>produk.ditemukan = false</code>.</p>
+<p>Menu <strong>System Architecture</strong> menggambar peta ketergantungan antar service secara otomatis dari trace: <code>pesanan → katalog</code>, <code>pesanan → notifikasi</code>.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Dropdown <em>Service</em> di Jaeger berisi <code>katalog</code>, <code>pesanan</code>, dan <code>notifikasi</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Satu trace <code>POST /pesanan</code> berisi span dari tiga service</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Anda menemukan atribut <code>pesanan.total</code> di span <code>hitung_total</code></li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Error umum</p>
+<p><strong>Dropdown <em>Service</em> kosong atau hanya berisi <code>jaeger</code></strong>
+:   Belum ada request setelah service start, atau trace belum terkirim (dikirim per kelompok setiap beberapa detik). Kirim pesanan lagi, tunggu 5-10 detik, lalu refresh Jaeger. Cek juga <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> di <code>compose.yaml</code>.</p>
+<p><strong><code>katalog</code> dan <code>pesanan</code> muncul sebagai dua trace terpisah</strong>
+:   Context tidak ikut terkirim. Di pesanan, pastikan <code>undici</code> (dipakai <code>fetch</code>) ada di <code>OTEL_NODE_ENABLED_INSTRUMENTATIONS</code> dan aplikasi dijalankan dengan <code>--require @opentelemetry/auto-instrumentations-node/register</code>.</p>
+<p><strong>Log katalog berisi <code>Failed to export span batch ... Connection refused</code></strong>
+:   Jaeger belum siap saat katalog start. Pesan ini muncul sesekali di awal dan hilang sendiri.</p>
+</div>
+<h2 id="7-rusak-perbaiki-mencari-sumber-kelambatan">7. Rusak &amp; perbaiki: mencari sumber kelambatan<a class="headerlink" href="#7-rusak-perbaiki-mencari-sumber-kelambatan" title="Permanent link">&para;</a></h2>
+<p>Bekukan database katalog sejenak dengan <code>docker compose pause</code> (container tidak mati, tetapi semua prosesnya dihentikan sementara), lalu buat pesanan:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>pause<span class="w"> </span>db-katalog
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>-w<span class="w"> </span><span class="s2">" %{http_code} %{time_total}s\n"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8080/api/pesanan
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>unpause<span class="w"> </span>db-katalog
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>{"detail":"Service katalog tidak bisa dihubungi"} 503 2.007497s
+</span></code></pre></div>
+<p>Dari sisi pengguna, yang terlihat hanya "katalog tidak bisa dihubungi". Cari trace ini di Jaeger (Service <code>pesanan</code>, <strong>Min Duration</strong> <code>1s</code>):</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>pesanan     POST /pesanan                     2003.79 ms   error
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>pesanan       GET  (fetch ke katalog)         2001.17 ms   error
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>katalog         GET /produk/{produk_id}       3152.55 ms
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>katalog           cari_produk                 3151.55 ms
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>katalog             SELECT                    3151.10 ms
+</span></code></pre></div>
+<p>Trace langsung menunjuk pelakunya: katalog <strong>hidup</strong>, tetapi query <code>SELECT</code>-nya menunggu sampai database di-<code>unpause</code> (di sini 3,1 detik). <code>pesanan</code> menyerah setelah 2 detik (batas <code>AbortSignal.timeout(2000)</code> dari Lab 11) dan menandai span-nya sebagai error. Tanpa trace, tim pesanan dan tim katalog bisa saling menyalahkan berjam-jam.</p>
+<h2 id="8-trace-di-grafana">8. Trace di Grafana<a class="headerlink" href="#8-trace-di-grafana" title="Permanent link">&para;</a></h2>
+<p>Data source <strong>Jaeger</strong> sudah ditambahkan di <code>grafana/provisioning/datasources/datasources.yaml</code>. Di Grafana → <strong>Explore</strong> → pilih <strong>Jaeger</strong> → <em>Query type: Search</em>, pilih <em>Service Name</em> <code>pesanan</code> dan <em>Operation Name</em> <code>POST /pesanan</code>, lalu <strong>Run query</strong>. Klik sebuah Trace ID: pohon span-nya terbuka di panel sebelah. Trace bisa dibuka di samping log Loki dan grafik Prometheus dalam satu layar.</p>
+<h2 id="9-bersih-bersih">9. Bersih-bersih<a class="headerlink" href="#9-bersih-bersih" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>...
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a> Volume lab-15_data-rabbitmq Removed
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a> Volume lab-15_data-katalog Removed
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a> Volume lab-15_data-pesanan Removed
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a> Network lab-15_default Removed
+</span></code></pre></div>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Trace dari gateway.</strong> Tambahkan opsi berikut ke <code>command</code> Traefik: <code>--tracing.otlp.http.endpoint=http://jaeger:4318/v1/traces</code> dan <code>--tracing.serviceName=traefik</code>. Terapkan dengan <code>docker compose up -d traefik</code> (<code>restart</code> tidak membaca ulang <code>command</code> dari <code>compose.yaml</code>), buat pesanan, lalu cari trace-nya. Sekarang span paling atas berasal dari service apa?</li>
+<li><strong>Span di notifikasi.</strong> Di <code>notifikasi/main.py</code>, bungkus <code>time.sleep(1)</code> dengan span eksplisit <code>kirim_email</code> yang punya atribut <code>email.tujuan</code> (isi dengan <code>pesanan['pelanggan']</code>).</li>
+<li>Tambahkan <code>time.sleep(0.5)</code> (dan <code>import time</code> di atas file) di endpoint <code>GET /produk/{produk_id}</code> katalog, build ulang katalog, lalu bandingkan durasi trace <code>POST /pesanan</code> sebelum dan sesudahnya. Apakah panel latensi pesanan di dashboard Grafana (Lab 14) juga berubah?</li>
+<li>Scale katalog menjadi 3 dan buat beberapa pesanan dengan jeda ± 5 detik (pesanan yang dikirim beruntun memakai ulang koneksi <em>keep-alive</em> ke replika yang sama). Bisakah Anda mengetahui dari trace replika mana yang menjawab? Petunjuk: buka span <code>GET</code> milik pesanan, cari atribut berisi alamat IP tujuan, lalu cocokkan dengan IP replika di <code>docker network inspect lab-15_default</code>.</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Bagaimana katalog tahu bahwa request dari pesanan termasuk trace yang sama?</summary>
+<p>Instrumentasi OpenTelemetry di pesanan menambahkan header <code>traceparent</code> berisi trace ID ke request HTTP. Instrumentasi di katalog membacanya dan memakai trace ID yang sama (<em>context propagation</em>). Untuk RabbitMQ, trace ID dibawa di header pesan.</p>
+</details>
+<details class="question">
+<summary>2. Di trace pesanan, kenapa durasi trace ± 1 detik padahal pelanggan menerima respons dalam ± 38 ms?</summary>
+<p>Span <code>notifikasi</code> (1 detik) berjalan setelah pesanan dikirim ke RabbitMQ, secara asinkron. Ia termasuk trace yang sama, tetapi <code>POST /pesanan</code> tidak menunggunya.</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Merekam trace untuk setiap request di sistem dengan jutaan request per hari sangat mahal. Bagaimana cara memilih trace mana yang disimpan?</strong></p>
+</blockquote>
+<p>Petunjuk: cari istilah <em>head-based sampling</em> (diputuskan di awal request, misalnya 10% saja) dan <em>tail-based sampling</em> (diputuskan setelah request selesai, misalnya simpan semua yang error atau lambat). Mana yang lebih berguna untuk kasus di bagian 7?</p>
+<h2 id="selanjutnya">Selanjutnya<a class="headerlink" href="#selanjutnya" title="Permanent link">&para;</a></h2>
+<p>Semua yang kita jalankan sejauh ini berada di satu mesin. Di <a href="../lab-16-swarm/">Lab 16</a> kita membuat <strong>cluster Docker Swarm</strong> tiga node.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../lab-14-metrics-log/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 14 · Metrics &amp; Log">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                14 · Metrics & Log
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../lab-16-swarm/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 16 · Docker Swarm">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                16 · Docker Swarm
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>

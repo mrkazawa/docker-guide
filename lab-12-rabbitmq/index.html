@@ -1,0 +1,1948 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/lab-12-rabbitmq/">
+      
+      
+        <link rel="prev" href="../lab-11-tokokita/">
+      
+      
+        <link rel="next" href="../lab-13-traefik/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>12 · RabbitMQ - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-12-komunikasi-asinkron-dengan-rabbitmq" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              12 · RabbitMQ
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-06-dockerfile/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-08-publish/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-11-tokokita/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-yang-baru-di-folder-latihanlab-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Yang baru di folder latihan/lab-12
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Yang baru di folder latihan/lab-12">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-producer-pesanan-menerbitkan-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Producer: pesanan menerbitkan event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-consumer-notifikasi-mendengarkan" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Consumer: notifikasi mendengarkan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-service-baru-di-composeyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Service baru di compose.yaml
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-jalankan" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Jalankan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-management-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Management UI
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-eksperimen-consumer-mati-pesan-menunggu" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Eksperimen: consumer mati, pesan menunggu
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Eksperimen: consumer mati, pesan menunggu">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-rabbitmq-restart-pesan-tetap-ada" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1 RabbitMQ restart, pesan tetap ada
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-consumer-hidup-lagi" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.2 Consumer hidup lagi
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-rabbitmq-restart-saat-consumer-berjalan" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.3 RabbitMQ restart saat consumer berjalan
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-rusak-perbaiki-consumer-mati-di-tengah-pekerjaan" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Rusak &amp; perbaiki: consumer mati di tengah pekerjaan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-13-traefik/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-15-tracing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-16-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-yang-baru-di-folder-latihanlab-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Yang baru di folder latihan/lab-12
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Yang baru di folder latihan/lab-12">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-producer-pesanan-menerbitkan-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Producer: pesanan menerbitkan event
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-consumer-notifikasi-mendengarkan" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Consumer: notifikasi mendengarkan
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-service-baru-di-composeyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Service baru di compose.yaml
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-jalankan" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Jalankan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-management-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Management UI
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-eksperimen-consumer-mati-pesan-menunggu" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Eksperimen: consumer mati, pesan menunggu
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Eksperimen: consumer mati, pesan menunggu">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-rabbitmq-restart-pesan-tetap-ada" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1 RabbitMQ restart, pesan tetap ada
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-consumer-hidup-lagi" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.2 Consumer hidup lagi
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-rabbitmq-restart-saat-consumer-berjalan" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.3 RabbitMQ restart saat consumer berjalan
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-rusak-perbaiki-consumer-mati-di-tengah-pekerjaan" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Rusak &amp; perbaiki: consumer mati di tengah pekerjaan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-12-komunikasi-asinkron-dengan-rabbitmq">Lab 12 · Komunikasi Asinkron dengan RabbitMQ<a class="headerlink" href="#lab-12-komunikasi-asinkron-dengan-rabbitmq" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> <a href="../lab-11-tokokita/">Lab 11</a>, folder <code>latihan/lab-12</code>.</p>
+<p>Di Lab 11, <code>pesanan</code> memanggil <code>katalog</code> lalu <strong>menunggu</strong> jawabannya. Itu wajar, karena pesanan memang butuh harga produk sebelum bisa disimpan. Tetapi ada pekerjaan yang tidak perlu ditunggu: mengirim email konfirmasi, menambah poin pelanggan, memberi tahu gudang. Jika <code>pesanan</code> harus memanggil semua service itu satu per satu, pelanggan menunggu lama, dan satu service yang mati membuat pesanan gagal.</p>
+<p>Solusinya: <code>pesanan</code> cukup <strong>mengumumkan</strong> bahwa ada pesanan baru, lalu langsung menjawab pelanggan. Service lain yang tertarik akan mendengarkan pengumuman itu dan memprosesnya sendiri. Perantaranya adalah <strong>message broker</strong>; di lab ini kita memakai <strong>RabbitMQ</strong>.</p>
+<p><strong>Tujuan:</strong> menerbitkan event <code>pesanan.dibuat</code> lewat RabbitMQ dan membuktikan bahwa pesan tidak hilang saat consumer atau broker mati.</p>
+<hr />
+<h2 id="1-arsitektur">1. Arsitektur<a class="headerlink" href="#1-arsitektur" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    U([curl.exe]) --&gt;|"POST /pesanan"| P["pesanan&lt;br/&gt;Node.js"]
+    P --&gt;|"HTTP (sinkron)"| K["katalog&lt;br/&gt;Python"]
+    P --&gt;|"publish&lt;br/&gt;routing key: pesanan.dibuat"| X{{"exchange&lt;br/&gt;tokokita"}}
+    subgraph R["rabbitmq"]
+        X --&gt;|"binding: pesanan.dibuat"| Q[["queue&lt;br/&gt;notifikasi.pesanan"]]
+    end
+    Q --&gt;|"consume + ack"| N["notifikasi&lt;br/&gt;Python"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Istilah</th>
+<th>Arti</th>
+<th>Di TokoKita</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Producer</strong></td>
+<td>Pengirim pesan</td>
+<td><code>pesanan</code></td>
+</tr>
+<tr>
+<td><strong>Exchange</strong></td>
+<td>"Kantor pos" yang menerima pesan dan meneruskannya ke queue yang cocok</td>
+<td><code>tokokita</code> (tipe <em>topic</em>)</td>
+</tr>
+<tr>
+<td><strong>Routing key</strong></td>
+<td>Label pada pesan, dipakai exchange untuk memilih queue</td>
+<td><code>pesanan.dibuat</code></td>
+</tr>
+<tr>
+<td><strong>Queue</strong></td>
+<td>Antrean tempat pesan menunggu diambil</td>
+<td><code>notifikasi.pesanan</code></td>
+</tr>
+<tr>
+<td><strong>Binding</strong></td>
+<td>Aturan "queue X mau menerima pesan dengan routing key Y"</td>
+<td><code>notifikasi.pesanan</code> ← <code>pesanan.dibuat</code></td>
+</tr>
+<tr>
+<td><strong>Consumer</strong></td>
+<td>Pengambil dan pemroses pesan</td>
+<td><code>notifikasi</code></td>
+</tr>
+<tr>
+<td><strong>Ack</strong></td>
+<td>Konfirmasi dari consumer: "pesan ini sudah selesai, boleh dihapus"</td>
+<td>dikirim setelah email terkirim</td>
+</tr>
+</tbody>
+</table>
+<p>Producer <strong>tidak tahu</strong> siapa consumer-nya. Besok tim gudang bisa membuat queue <code>gudang.pesanan</code> dengan binding yang sama, dan mereka ikut menerima setiap event tanpa satu baris pun di <code>pesanan</code> diubah.</p>
+<h2 id="2-yang-baru-di-folder-latihanlab-12">2. Yang baru di folder <code>latihan/lab-12</code><a class="headerlink" href="#2-yang-baru-di-folder-latihanlab-12" title="Permanent link">&para;</a></h2>
+<p>Folder ini berisi semua file Lab 11, ditambah:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lab-12/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── compose.yaml          # + service rabbitmq dan notifikasi
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── pesanan/
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   ├── antrean.js        # BARU: koneksi ke RabbitMQ + fungsi terbitkan()
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   └── index.js          # + memanggil terbitkan() setelah pesanan tersimpan
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>└── notifikasi/           # BARU: consumer Python
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    ├── Dockerfile
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    ├── requirements.txt  # pika
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    └── main.py
+</span></code></pre></div>
+<h3 id="21-producer-pesanan-menerbitkan-event">2.1 Producer: <code>pesanan</code> menerbitkan event<a class="headerlink" href="#21-producer-pesanan-menerbitkan-event" title="Permanent link">&para;</a></h3>
+<div class="language-javascript highlight"><span class="filename">pesanan/antrean.js (potongan)</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">EXCHANGE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"tokokita"</span><span class="p">;</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">hubungkan</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">koneksi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">amqp</span><span class="p">.</span><span class="nx">connect</span><span class="p">(</span><span class="nx">RABBITMQ_URL</span><span class="p">);</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nx">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">koneksi</span><span class="p">.</span><span class="nx">createChannel</span><span class="p">();</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">channel</span><span class="p">.</span><span class="nx">assertExchange</span><span class="p">(</span><span class="nx">EXCHANGE</span><span class="p">,</span><span class="w"> </span><span class="s2">"topic"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">durable</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nx">koneksi</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"close"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"[pesanan] Koneksi RabbitMQ terputus, menyambung ulang..."</span><span class="p">);</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="nx">channel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">hubungkan</span><span class="p">,</span><span class="w"> </span><span class="mf">3000</span><span class="p">);</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="p">});</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="p">...</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"[pesanan] RabbitMQ belum siap, coba lagi 3 detik..."</span><span class="p">);</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">hubungkan</span><span class="p">,</span><span class="w"> </span><span class="mf">3000</span><span class="p">);</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">}</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="kd">function</span><span class="w"> </span><span class="nx">terbitkan</span><span class="p">(</span><span class="nx">routingKey</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span><span class="c1">// persistent: pesan disimpan ke disk, tidak hilang jika RabbitMQ restart</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="nx">channel</span><span class="p">.</span><span class="nx">publish</span><span class="p">(</span><span class="nx">EXCHANGE</span><span class="p">,</span><span class="w"> </span><span class="nx">routingKey</span><span class="p">,</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">data</span><span class="p">)),</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">    </span><span class="nx">persistent</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">    </span><span class="nx">contentType</span><span class="o">:</span><span class="w"> </span><span class="s2">"application/json"</span><span class="p">,</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span><span class="p">});</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Di <code>index.js</code> ada tiga perubahan: memuat <code>antrean.js</code>, menerbitkan event setelah pesanan tersimpan, dan menyambung ke RabbitMQ saat start:</p>
+<div class="language-javascript highlight"><span class="filename">pesanan/index.js (potongan)</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="hll"><span class="kd">const</span><span class="w"> </span><span class="nx">antrean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./antrean"</span><span class="p">);</span>
+</span></span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">...</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">pesanan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">hasil</span><span class="p">.</span><span class="nx">rows</span><span class="p">[</span><span class="mf">0</span><span class="p">];</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="c1">// 3. Umumkan lewat RabbitMQ. Pesanan tidak menunggu service lain memprosesnya.</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="hll"><span class="w">  </span><span class="nx">antrean</span><span class="p">.</span><span class="nx">terbitkan</span><span class="p">(</span><span class="s2">"pesanan.dibuat"</span><span class="p">,</span><span class="w"> </span><span class="nx">pesanan</span><span class="p">);</span>
+</span></span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">pesanan</span><span class="p">);</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">...</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="hll"><span class="nx">antrean</span><span class="p">.</span><span class="nx">hubungkan</span><span class="p">();</span>
+</span></span></code></pre></div>
+<h3 id="22-consumer-notifikasi-mendengarkan">2.2 Consumer: <code>notifikasi</code> mendengarkan<a class="headerlink" href="#22-consumer-notifikasi-mendengarkan" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><span class="filename">notifikasi/main.py (potongan)</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">EXCHANGE</span> <span class="o">=</span> <span class="s2">"tokokita"</span>            <span class="c1"># exchange tempat pesanan menerbitkan event</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">ANTREAN</span> <span class="o">=</span> <span class="s2">"notifikasi.pesanan"</span>   <span class="c1"># antrean (queue) milik service ini</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">proses</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">properties</span><span class="p">,</span> <span class="n">body</span><span class="p">):</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">pesanan</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[notifikasi] Menerima pesanan #</span><span class="si">{</span><span class="n">pesanan</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> dari </span><span class="si">{</span><span class="n">pesanan</span><span class="p">[</span><span class="s1">'pelanggan'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># anggap saja mengirim email butuh 1 detik</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="o">...</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="c1"># ack manual: pesan baru dihapus dari antrean SETELAH selesai diproses</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">channel</span><span class="o">.</span><span class="n">basic_ack</span><span class="p">(</span><span class="n">delivery_tag</span><span class="o">=</span><span class="n">method</span><span class="o">.</span><span class="n">delivery_tag</span><span class="p">)</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">signal</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">SIGTERM</span><span class="p">,</span> <span class="k">lambda</span> <span class="o">*</span><span class="n">_</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">128</span> <span class="o">+</span> <span class="n">signal</span><span class="o">.</span><span class="n">SIGTERM</span><span class="p">))</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="n">koneksi</span> <span class="o">=</span> <span class="n">hubungkan</span><span class="p">()</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="n">channel</span> <span class="o">=</span> <span class="n">koneksi</span><span class="o">.</span><span class="n">channel</span><span class="p">()</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        <span class="n">channel</span><span class="o">.</span><span class="n">exchange_declare</span><span class="p">(</span><span class="n">exchange</span><span class="o">=</span><span class="n">EXCHANGE</span><span class="p">,</span> <span class="n">exchange_type</span><span class="o">=</span><span class="s2">"topic"</span><span class="p">,</span> <span class="n">durable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        <span class="c1"># durable=True: antrean tetap ada walaupun RabbitMQ di-restart</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>        <span class="n">channel</span><span class="o">.</span><span class="n">queue_declare</span><span class="p">(</span><span class="n">queue</span><span class="o">=</span><span class="n">ANTREAN</span><span class="p">,</span> <span class="n">durable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>        <span class="n">channel</span><span class="o">.</span><span class="n">queue_bind</span><span class="p">(</span><span class="n">queue</span><span class="o">=</span><span class="n">ANTREAN</span><span class="p">,</span> <span class="n">exchange</span><span class="o">=</span><span class="n">EXCHANGE</span><span class="p">,</span> <span class="n">routing_key</span><span class="o">=</span><span class="s2">"pesanan.dibuat"</span><span class="p">)</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>        <span class="n">channel</span><span class="o">.</span><span class="n">basic_qos</span><span class="p">(</span><span class="n">prefetch_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># ambil satu pesan per kali</span>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        <span class="n">channel</span><span class="o">.</span><span class="n">basic_consume</span><span class="p">(</span><span class="n">queue</span><span class="o">=</span><span class="n">ANTREAN</span><span class="p">,</span> <span class="n">on_message_callback</span><span class="o">=</span><span class="n">proses</span><span class="p">,</span> <span class="n">auto_ack</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[notifikasi] Menunggu event di antrean '</span><span class="si">{</span><span class="n">ANTREAN</span><span class="si">}</span><span class="s2">'..."</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>            <span class="n">channel</span><span class="o">.</span><span class="n">start_consuming</span><span class="p">()</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>        <span class="k">except</span> <span class="n">pika</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">AMQPConnectionError</span><span class="p">:</span>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>            <span class="c1"># RabbitMQ restart atau jaringan putus: sambung ulang dari awal.</span>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>            <span class="c1"># Pesan yang belum di-ack tidak hilang; RabbitMQ mengirimkannya lagi.</span>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>            <span class="nb">print</span><span class="p">(</span><span class="s2">"[notifikasi] Koneksi RabbitMQ terputus, menyambung ulang..."</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Baris <code>signal.signal(...)</code> adalah handler SIGTERM, dengan alasan yang sama seperti di <code>pesanan</code> (<a href="../lab-11-tokokita/#62-berhenti-dengan-rapi">Lab 11 §6.2</a>).</p>
+<p>Kedua service <strong>menyambung ulang sendiri</strong> jika koneksi ke RabbitMQ putus (misalnya RabbitMQ restart). Di <code>pesanan</code>, event <code>close</code> menjadwalkan <code>hubungkan()</code> lagi. Di <code>notifikasi</code>, <code>start_consuming()</code> melempar <code>AMQPConnectionError</code> (termasuk <code>ConnectionClosedByBroker</code> saat RabbitMQ shutdown); karena dibungkus <code>while True</code>, ia menyambung ulang dan mendaftarkan diri lagi sebagai consumer, tanpa container-nya mati.</p>
+<p>Tiga pengaturan yang membuat pesan <strong>tidak mudah hilang</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Pengaturan</th>
+<th>Artinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>durable=True</code> pada queue</td>
+<td>Queue tetap ada setelah RabbitMQ restart</td>
+</tr>
+<tr>
+<td><code>persistent: true</code> pada pesan</td>
+<td>Pesan ditulis ke disk, bukan hanya di RAM</td>
+</tr>
+<tr>
+<td><code>auto_ack=False</code> + <code>basic_ack</code></td>
+<td>Pesan baru dihapus setelah consumer selesai. Jika consumer mati di tengah jalan, pesan dikembalikan ke antrean</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-service-baru-di-composeyaml">2.3 Service baru di <code>compose.yaml</code><a class="headerlink" href="#23-service-baru-di-composeyaml" title="Permanent link">&para;</a></h3>
+<div class="language-yaml highlight"><span class="filename">compose.yaml (potongan)</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="w">  </span><span class="nt">rabbitmq</span><span class="p">:</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rabbitmq:4.4.1-management</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rabbitmq</span><span class="w">          </span><span class="c1"># nama node RabbitMQ; harus tetap agar data di volume terbaca lagi</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">RABBITMQ_DEFAULT_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tokokita</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">RABBITMQ_DEFAULT_PASS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rahasia</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"15672:15672"</span><span class="w">           </span><span class="c1"># management UI</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data-rabbitmq:/var/lib/rabbitmq</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"CMD"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"rabbitmq-diagnostics"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-q"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"ping"</span><span class="p p-Indicator">]</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span><span class="w">         </span><span class="c1"># waktu boot RabbitMQ; gagal di masa ini tidak dihitung</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">  </span><span class="nt">notifikasi</span><span class="p">:</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./notifikasi</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span><span class="w">     </span><span class="c1"># jika proses mati karena error, Docker menghidupkannya lagi</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">      </span><span class="nt">RABBITMQ_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">amqp://tokokita:rahasia@rabbitmq:5672/</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">      </span><span class="nt">rabbitmq</span><span class="p">:</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+</span></code></pre></div>
+<p>RabbitMQ butuh ± 10 detik untuk boot. <code>start_period</code> memberi masa tenggang: selama 30 detik pertama, healthcheck yang gagal tidak dihitung sebagai <code>retries</code>, tetapi begitu satu cek lulus, statusnya langsung <code>healthy</code>.</p>
+<p><code>restart: unless-stopped</code> adalah jaring pengaman kedua: jika <code>notifikasi</code> tetap mati karena error yang tidak tertangani di kode, Docker menyalakannya lagi. Container yang Anda matikan sendiri dengan <code>docker compose stop</code> atau <code>docker compose kill</code> <strong>tidak</strong> dinyalakan ulang (tabel restart policy ada di <a href="../bab-09-compose/">Lab 9</a>).</p>
+<p>Service <code>pesanan</code> mendapat environment variable <code>RABBITMQ_URL</code> dan <code>depends_on</code> ke <code>rabbitmq</code>. Port AMQP 5672 <strong>tidak</strong> dibuka ke laptop, karena hanya dipakai antar container. Yang dibuka hanya 15672 untuk management UI. Tag <code>4.4.1-management</code> berarti RabbitMQ versi 4.4.1 yang sudah berisi plugin management UI.</p>
+<h2 id="3-jalankan">3. Jalankan<a class="headerlink" href="#3-jalankan" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini (dari folder <code>latihan/lab-12</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>--wait
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w"> </span>--format<span class="w"> </span><span class="s2">"table {{.Service}}\t{{.Status}}\t{{.Ports}}"</span>
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>SERVICE      STATUS                    PORTS
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>db-katalog   Up 17 seconds (healthy)   5432/tcp
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>db-pesanan   Up 17 seconds (healthy)   5432/tcp
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>katalog      Up 11 seconds (healthy)   0.0.0.0:8001-&gt;8000/tcp, [::]:8001-&gt;8000/tcp
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>notifikasi   Up 11 seconds
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>pesanan      Up 6 seconds (healthy)    0.0.0.0:8002-&gt;3000/tcp, [::]:8002-&gt;3000/tcp
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>rabbitmq     Up 17 seconds (healthy)   0.0.0.0:15672-&gt;15672/tcp, [::]:15672-&gt;15672/tcp
+</span></code></pre></div>
+<p><code>notifikasi</code> tidak punya healthcheck, jadi statusnya hanya <code>Up</code>. Yang terbuka ke laptop dari <code>rabbitmq</code> hanya 15672; port AMQP 5672 tidak. (Sebagian versi Docker juga menampilkan port yang hanya dideklarasikan image, misalnya <code>5671-5672/tcp</code>, tanpa <code>0.0.0.0:...-&gt;</code>.)</p>
+<p>Kirim satu pesanan, lalu lihat log kedua service:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8002/pesanan
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>pesanan<span class="w"> </span>--tail<span class="w"> </span><span class="m">2</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>notifikasi
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T01:57:32.693Z"}
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>pesanan-1  | [pesanan] Terhubung ke RabbitMQ
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>pesanan-1  | [pesanan] Event pesanan.dibuat diterbitkan untuk pesanan #1
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>notifikasi-1  | [notifikasi] Menunggu event di antrean 'notifikasi.pesanan'...
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>notifikasi-1  | [notifikasi] Menerima pesanan #1 dari budi@contoh.id
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span></code></pre></div>
+<p>Respons <code>curl.exe</code> muncul <strong>seketika</strong>, padahal "mengirim email" butuh 1 detik. Pelanggan tidak ikut menunggu.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 1</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Setiap <code>POST /pesanan</code> menghasilkan baris <code>Email terkirim</code> di log <code>notifikasi</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Respons <code>POST /pesanan</code> tetap cepat</li>
+</ul>
+</div>
+<h2 id="4-management-ui">4. Management UI<a class="headerlink" href="#4-management-ui" title="Permanent link">&para;</a></h2>
+<p>Buka <a href="http://localhost:15672">http://localhost:15672</a> dan login dengan <strong>tokokita</strong> / <strong>rahasia</strong>.</p>
+<ul>
+<li>Tab <strong>Exchanges</strong> → <code>tokokita</code> (type <code>topic</code>). Di bagian <em>Bindings</em> terlihat queue <code>notifikasi.pesanan</code> dengan routing key <code>pesanan.dibuat</code>.</li>
+<li>Tab <strong>Queues and Streams</strong> → <code>notifikasi.pesanan</code>. Kolom <em>Ready</em> = pesan yang menunggu diambil, <em>Unacked</em> = pesan yang sedang diproses consumer. Grafik <em>Message rates</em> menunjukkan pesan masuk dan keluar.</li>
+</ul>
+<p>Angka di UI diperbarui setiap ± 5 detik. Informasi yang sama bisa dilihat dari terminal:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>rabbitmq<span class="w"> </span>rabbitmqctl<span class="w"> </span>-q<span class="w"> </span>list_bindings<span class="w"> </span>source_name<span class="w"> </span>destination_name<span class="w"> </span>routing_key
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>source_name destination_name    routing_key
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    notifikasi.pesanan  notifikasi.pesanan
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>tokokita    notifikasi.pesanan  pesanan.dibuat
+</span></code></pre></div>
+<p>Baris pertama (tanpa source) adalah binding otomatis ke <em>default exchange</em>, yang dimiliki setiap queue.</p>
+<h2 id="5-eksperimen-consumer-mati-pesan-menunggu">5. Eksperimen: consumer mati, pesan menunggu<a class="headerlink" href="#5-eksperimen-consumer-mati-pesan-menunggu" title="Permanent link">&para;</a></h2>
+<p>Inilah keunggulan utama message broker. Matikan <code>notifikasi</code>, lalu kirim tiga pesanan:</p>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>notifikasi
+</span></code></pre></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows (PowerShell)</label><label for="__tabbed_1_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">1</span><span class="p">..</span><span class="n">3</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="p">-</span><span class="n">-json</span> <span class="s2">"@contoh/pesanan-1.json"</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">8002</span><span class="p">/</span><span class="n">pesanan</span><span class="p">;</span> <span class="s2">""</span> <span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8002/pesanan<span class="p">;</span><span class="w"> </span>echo<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a> Container lab-12-notifikasi-1 Stopped
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>{"id":2,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-12-01T09:04:39.238Z"}
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>{"id":3,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-12-01T09:04:39.281Z"}
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>{"id":4,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-12-01T09:04:39.323Z"}
+</span></code></pre></div>
+<p>Ketiga pesanan <strong>berhasil dibuat</strong>, walaupun service notifikasi mati. Lihat antreannya:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>rabbitmq<span class="w"> </span>rabbitmqctl<span class="w"> </span>-q<span class="w"> </span>list_queues<span class="w"> </span>name<span class="w"> </span>messages_ready<span class="w"> </span>messages_unacknowledged<span class="w"> </span>consumers
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>name    messages_ready  messages_unacknowledged consumers
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>notifikasi.pesanan  3   0   0
+</span></code></pre></div>
+<p>Tiga pesan menunggu, tidak ada consumer. Di management UI, kolom <em>Ready</em> menunjukkan angka 3.</p>
+<h3 id="51-rabbitmq-restart-pesan-tetap-ada">5.1 RabbitMQ restart, pesan tetap ada<a class="headerlink" href="#51-rabbitmq-restart-pesan-tetap-ada" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>rabbitmq
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--wait<span class="w"> </span>rabbitmq<span class="w">      </span><span class="c1"># tunggu sampai healthy lagi</span>
+</span></code></pre></div>
+<p>Jalankan lagi <code>list_queues</code> di atas: pesan <strong>masih 3</strong>, karena queue-nya <code>durable</code> dan pesannya <code>persistent</code>. Lihat juga log <code>pesanan</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>pesanan<span class="w"> </span>--tail<span class="w"> </span><span class="m">3</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>pesanan-1  | [pesanan] Koneksi RabbitMQ terputus, menyambung ulang...
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>pesanan-1  | [pesanan] RabbitMQ belum siap, coba lagi 3 detik...
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>pesanan-1  | [pesanan] Terhubung ke RabbitMQ
+</span></code></pre></div>
+<p><code>pesanan</code> menyambung ulang sendiri (§2.2). Service yang baik <strong>selalu siap</strong> kehilangan koneksi ke service lain.</p>
+<h3 id="52-consumer-hidup-lagi">5.2 Consumer hidup lagi<a class="headerlink" href="#52-consumer-hidup-lagi" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>notifikasi
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>notifikasi<span class="w"> </span>--tail<span class="w"> </span><span class="m">6</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>notifikasi-1  | [notifikasi] Menerima pesanan #2 dari budi@contoh.id
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>notifikasi-1  | [notifikasi] Menerima pesanan #3 dari budi@contoh.id
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>notifikasi-1  | [notifikasi] Menerima pesanan #4 dari budi@contoh.id
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span></code></pre></div>
+<p>Semua email yang tertunda terkirim, berurutan. Tidak ada yang hilang.</p>
+<h3 id="53-rabbitmq-restart-saat-consumer-berjalan">5.3 RabbitMQ restart saat consumer berjalan<a class="headerlink" href="#53-rabbitmq-restart-saat-consumer-berjalan" title="Permanent link">&para;</a></h3>
+<p>Di 5.1, <code>notifikasi</code> sedang mati saat RabbitMQ restart. Sekarang ulangi restart saat <code>notifikasi</code> <strong>berjalan</strong>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>rabbitmq
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--wait<span class="w"> </span>rabbitmq
+</span></code></pre></div>
+<p>Tunggu beberapa detik (<code>notifikasi</code> mencoba lagi setiap 3 detik), lalu:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w"> </span>notifikasi<span class="w"> </span>--format<span class="w"> </span><span class="s2">"{{.Service}}\t{{.Status}}"</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>notifikasi<span class="w"> </span>--tail<span class="w"> </span><span class="m">3</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>notifikasi  Up 2 minutes
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>notifikasi-1  | [notifikasi] Koneksi RabbitMQ terputus, menyambung ulang...
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>notifikasi-1  | [notifikasi] RabbitMQ belum siap, coba lagi 3 detik...
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>notifikasi-1  | [notifikasi] Menunggu event di antrean 'notifikasi.pesanan'...
+</span></code></pre></div>
+<p><code>notifikasi</code> menyambung ulang (§2.2) dan container-nya tidak pernah mati (<code>Up 2 minutes</code>). Buktikan bahwa email masih terkirim:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>NUL<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8002/pesanan
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>notifikasi<span class="w"> </span>--tail<span class="w"> </span><span class="m">2</span>
+</span></code></pre></div>
+<p>(macOS/Linux: <code>curl -s -o /dev/null ...</code>.) Log menampilkan <code>Menerima pesanan #5</code> dan <code>Email terkirim</code>; nomor pesanan Anda bisa berbeda.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 2</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Saat <code>notifikasi</code> mati, pesanan tetap bisa dibuat dan pesan menumpuk di queue</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Setelah <code>notifikasi</code> hidup, semua pesan tertunda diproses</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Setelah RabbitMQ restart, <code>notifikasi</code> menyambung ulang sendiri</li>
+</ul>
+</div>
+<h2 id="6-rusak-perbaiki-consumer-mati-di-tengah-pekerjaan">6. Rusak &amp; perbaiki: consumer mati di tengah pekerjaan<a class="headerlink" href="#6-rusak-perbaiki-consumer-mati-di-tengah-pekerjaan" title="Permanent link">&para;</a></h2>
+<p>Apa yang terjadi jika <code>notifikasi</code> mati <strong>saat sedang</strong> memproses pesan, sebelum mengirim ack? Kirim lima pesanan saat notifikasi mati, lalu hidupkan dan "bunuh" setelah 3 detik:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows (PowerShell)</label><label for="__tabbed_2_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="n">docker</span> <span class="n">compose</span> <span class="n">stop</span> <span class="n">notifikasi</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="n">1</span><span class="p">..</span><span class="n">5</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="p">-</span><span class="n">-json</span> <span class="s2">"@contoh/pesanan-1.json"</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">8002</span><span class="p">/</span><span class="n">pesanan</span> <span class="p">}</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="n">docker</span> <span class="n">compose</span> <span class="nb">start </span><span class="n">notifikasi</span><span class="p">;</span> <span class="nb">Start-Sleep</span> <span class="n">3</span><span class="p">;</span> <span class="n">docker</span> <span class="n">compose</span> <span class="nb">kill </span><span class="n">notifikasi</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>notifikasi
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8002/pesanan<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>notifikasi<span class="p">;</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">kill</span><span class="w"> </span>notifikasi
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a> Container lab-12-notifikasi-1 Stopped
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a> Container lab-12-rabbitmq-1 Healthy
+</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a> Container lab-12-notifikasi-1 Started
+</span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a> Container lab-12-notifikasi-1 Killed
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>notifikasi<span class="w"> </span>--tail<span class="w"> </span><span class="m">3</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>rabbitmq<span class="w"> </span>rabbitmqctl<span class="w"> </span>-q<span class="w"> </span>list_queues<span class="w"> </span>name<span class="w"> </span>messages_ready<span class="w"> </span>messages_unacknowledged<span class="w"> </span>consumers
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>notifikasi-1  | [notifikasi] Menerima pesanan #8 dari budi@contoh.id
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>notifikasi-1  | [notifikasi] Menerima pesanan #9 dari budi@contoh.id
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>name    messages_ready  messages_unacknowledged consumers
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>notifikasi.pesanan  2   0   0
+</span></code></pre></div>
+<p>Pesanan #9 sudah <strong>diterima</strong> tetapi belum di-ack saat container dibunuh. RabbitMQ mengembalikannya ke antrean. Container <code>notifikasi</code> tetap mati (Anda sendiri yang mematikannya, §2.3). Hidupkan lagi:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>notifikasi
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>notifikasi<span class="w"> </span>--tail<span class="w"> </span><span class="m">4</span>
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>notifikasi-1  | [notifikasi] Menerima pesanan #9 dari budi@contoh.id
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>notifikasi-1  | [notifikasi] Menerima pesanan #10 dari budi@contoh.id
+</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>notifikasi-1  | [notifikasi] Email terkirim: Kaos Polos Hitam x2, total Rp150.000
+</span></code></pre></div>
+<p>Pesanan #9 diproses <strong>ulang</strong>. Tidak ada pesan yang hilang, tetapi akibatnya sebuah pesan bisa diproses <strong>lebih dari sekali</strong> (<em>at-least-once delivery</em>). Consumer yang baik dirancang agar memproses pesan yang sama dua kali tidak menimbulkan masalah (<em>idempotent</em>), misalnya dengan mencatat ID pesanan yang sudah dikirimi email.</p>
+<div class="admonition info">
+<p class="admonition-title">Bandingkan dengan <code>auto_ack=True</code></p>
+<p>Dengan <code>auto_ack=True</code>, RabbitMQ menghapus pesan <strong>begitu dikirim</strong> ke consumer. Jika consumer mati sebelum selesai, pesan itu hilang selamanya. Lebih cepat, tetapi tidak aman untuk pekerjaan penting.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Error umum</p>
+<p><strong>Log <code>notifikasi</code> berisi <code>RabbitMQ belum siap, coba lagi 3 detik...</code> terus-menerus</strong>
+:   Cek <code>docker compose ps</code>: apakah <code>rabbitmq</code> sudah <code>healthy</code>? Jika ya, periksa <code>RABBITMQ_URL</code> (user, password, nama host <code>rabbitmq</code>).</p>
+<p><strong>Pesanan dibuat tetapi <code>notifikasi</code> tidak menerima apa pun, dan queue <code>notifikasi.pesanan</code> tidak ada di UI</strong>
+:   Queue dibuat oleh <code>notifikasi</code> saat start. Pesan yang diterbitkan <strong>sebelum</strong> queue pernah dibuat dibuang oleh exchange, karena belum ada binding yang cocok. Pastikan <code>notifikasi</code> pernah berjalan setidaknya sekali.</p>
+<p><strong>Login management UI gagal dengan <code>guest</code> / <code>guest</code></strong>
+:   User <code>guest</code> hanya boleh login dari <code>localhost</code> di dalam container. Pakai user yang dibuat lewat <code>RABBITMQ_DEFAULT_USER</code>, yaitu <code>tokokita</code> / <code>rahasia</code>.</p>
+</div>
+<h2 id="7-bersih-bersih">7. Bersih-bersih<a class="headerlink" href="#7-bersih-bersih" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>...
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a> Volume lab-12_data-katalog Removed
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a> Volume lab-12_data-rabbitmq Removed
+</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a> Volume lab-12_data-pesanan Removed
+</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a> Network lab-12_default Removed
+</span></code></pre></div>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Consumer kedua.</strong> Salin folder <code>notifikasi</code> menjadi <code>gudang</code>. Ubah <code>ANTREAN</code> menjadi <code>gudang.pesanan</code> dan pesan log-nya menjadi "Siapkan barang ...". Tambahkan service <code>gudang</code> di <code>compose.yaml</code>. Kirim satu pesanan: kedua consumer menerima event yang sama, tanpa <code>pesanan</code> diubah sedikit pun.</li>
+<li><strong>Dua replika consumer.</strong> Jalankan berurutan (macOS/Linux: pakai loop <code>for</code> dari bagian 5):
+    <div class="language-powershell highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="n">docker</span> <span class="n">compose</span> <span class="n">stop</span> <span class="n">notifikasi</span>
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="n">1</span><span class="p">..</span><span class="n">6</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="p">-</span><span class="n">-json</span> <span class="s2">"@contoh/pesanan-1.json"</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">8002</span><span class="p">/</span><span class="n">pesanan</span> <span class="p">}</span>
+</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="n">docker</span> <span class="n">compose</span> <span class="n">up</span> <span class="n">-d</span> <span class="p">-</span><span class="n">-scale</span> <span class="n">notifikasi</span><span class="p">=</span><span class="n">2</span>
+</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="n">docker</span> <span class="n">compose</span> <span class="n">logs</span> <span class="n">notifikasi</span>
+</span></code></pre></div>
+    Bagaimana RabbitMQ membagi pesan di antara dua replika yang memakai queue yang sama? Bandingkan dengan latihan 1.</li>
+<li>Ubah <code>prefetch_count=1</code> menjadi <code>prefetch_count=10</code> di <code>notifikasi/main.py</code>, build ulang dengan <code>docker compose up -d --build notifikasi</code>, lalu ulangi eksperimen bagian 6 dengan 15 pesanan (<code>1..15</code>) dan jalankan <code>docker compose exec rabbitmq rabbitmqctl -q list_queues name messages_ready messages_unacknowledged</code> tepat <strong>sebelum</strong> <code>docker compose kill notifikasi</code>. Berapa pesan yang berstatus <em>Unacked</em>, dibanding dengan <code>prefetch_count=1</code>?</li>
+<li>Matikan RabbitMQ (<code>docker compose stop rabbitmq</code>), lalu buat pesanan. Apakah pesanan tersimpan? Apakah email-nya akan pernah terkirim? Baca log <code>pesanan</code>.</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Kenapa pemanggilan <code>pesanan</code> → <code>katalog</code> tetap memakai HTTP, bukan RabbitMQ?</summary>
+<p>Karena <code>pesanan</code> <strong>butuh jawaban</strong> (harga dan stok) sebelum bisa melanjutkan. Komunikasi asinkron cocok untuk pekerjaan yang hasilnya tidak ditunggu, seperti mengirim email.</p>
+</details>
+<details class="question">
+<summary>2. Kenapa <code>rabbitmq</code> diberi <code>hostname: rabbitmq</code> di <code>compose.yaml</code>?</summary>
+<p>RabbitMQ menyimpan data per nama node, yang diambil dari hostname. Tanpa hostname tetap, container baru mendapat hostname acak dan tidak mengenali data lama di volume.</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Di latihan nomor 4, pesanan tersimpan di database tetapi event-nya tidak pernah sampai ke RabbitMQ. Bagaimana cara menjamin bahwa setiap pesanan yang tersimpan pasti diumumkan?</strong></p>
+</blockquote>
+<p>Petunjuk: bagaimana jika event ditulis dulu ke tabel di database pesanan (dalam transaksi yang sama dengan pesanannya), lalu sebuah proses terpisah mengirimkannya ke RabbitMQ? Cari istilah <em>transactional outbox</em>.</p>
+<h2 id="selanjutnya">Selanjutnya<a class="headerlink" href="#selanjutnya" title="Permanent link">&para;</a></h2>
+<p>Setiap service masih membuka port sendiri (8001, 8002). Di <a href="../lab-13-traefik/">Lab 13</a> kita memasang <strong>API gateway</strong> sebagai satu pintu masuk, sekaligus membuat katalog bisa di-scale.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../lab-11-tokokita/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 11 · TokoKita Pertama">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                11 · TokoKita Pertama
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../lab-13-traefik/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 13 · API Gateway Traefik">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                13 · API Gateway Traefik
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>

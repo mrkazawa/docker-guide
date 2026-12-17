@@ -1,0 +1,1673 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/bab-08-publish/">
+      
+      
+        <link rel="prev" href="../bab-07-debug/">
+      
+      
+        <link rel="next" href="../bab-09-compose/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>8 · Publish - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-8-publish-berbagi-image-lewat-registry" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              8 · Publish
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-06-dockerfile/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-konsep" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Konsep
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-push-ke-docker-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Push ke Docker Hub
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Push ke Docker Hub">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Login
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-beri-nama-sesuai-akun-anda" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Beri nama sesuai akun Anda
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-push" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Push
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-hapus-lokal-tarik-kembali" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Hapus lokal, tarik kembali
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-tag-sebagai-versi" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Tag sebagai versi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-jalankan-image-milik-teman" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Jalankan image milik teman
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Jalankan image milik teman">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mengunci-versi-dengan-digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      Mengunci versi dengan digest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-praktik-terbaik" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Praktik terbaik
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-gambaran-besar-dari-kode-ke-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Gambaran besar: dari kode ke server
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-11-tokokita/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-12-rabbitmq/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-13-traefik/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-15-tracing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-16-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-konsep" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Konsep
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-push-ke-docker-hub" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Push ke Docker Hub
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Push ke Docker Hub">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Login
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-beri-nama-sesuai-akun-anda" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Beri nama sesuai akun Anda
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-push" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Push
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-hapus-lokal-tarik-kembali" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Hapus lokal, tarik kembali
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-tag-sebagai-versi" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Tag sebagai versi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-jalankan-image-milik-teman" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Jalankan image milik teman
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Jalankan image milik teman">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mengunci-versi-dengan-digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      Mengunci versi dengan digest
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-praktik-terbaik" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Praktik terbaik
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-gambaran-besar-dari-kode-ke-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Gambaran besar: dari kode ke server
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-8-publish-berbagi-image-lewat-registry">Lab 8 · Publish: Berbagi Image lewat Registry<a class="headerlink" href="#lab-8-publish-berbagi-image-lewat-registry" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> image <code>situs-saya</code> dan <code>halo-app</code> dari <a href="../bab-06-dockerfile/">Lab 6</a>, akun Docker Hub.</p>
+<p><strong>Tujuan:</strong> mem-push image ke Docker Hub, menarik kembali dari mana saja, dan memakai tag sebagai versi.</p>
+<hr />
+<h2 id="1-konsep">1. Konsep<a class="headerlink" href="#1-konsep" title="Permanent link">&para;</a></h2>
+<p>Image <code>situs-saya</code> dan <code>halo-app</code> saat ini hanya ada di laptop Anda. Bagaimana server produksi atau teman satu tim mendapatkan image yang <strong>sama persis</strong>? Lewat <strong>registry</strong>, tempat yang sama yang selama ini kita pakai saat menjalankan <code>docker pull nginx:1.31.10</code>.</p>
+<pre class="mermaid"><code>flowchart LR
+    Dev["Laptop Anda"] -- "docker push" --&gt; Reg[("Registry&lt;br/&gt;Docker Hub")]
+    Reg -- "docker pull" --&gt; Srv["Server produksi"]
+    Reg -- "docker pull" --&gt; Teman["Laptop teman"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Istilah</th>
+<th>Analogi Git/GitHub</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Registry</strong></td>
+<td>GitHub.com</td>
+<td><code>docker.io</code> (Docker Hub), <code>ghcr.io</code></td>
+</tr>
+<tr>
+<td><strong>Repository</strong></td>
+<td>Satu repo</td>
+<td><code>budi/halo-app</code></td>
+</tr>
+<tr>
+<td><strong>Tag</strong></td>
+<td>Label yang bisa dipindah ke versi lain</td>
+<td><code>1.1.0</code>, <code>1.3.0</code>, <code>latest</code></td>
+</tr>
+<tr>
+<td><strong>Digest</strong></td>
+<td>Hash commit (tidak pernah berubah)</td>
+<td><code>sha256:9f86d08...</code></td>
+</tr>
+</tbody>
+</table>
+<p>Di tutorial ini kita hanya memakai Docker Hub. Perusahaan juga bisa menjalankan registry sendiri di server internal (misalnya Harbor), dan cara pakainya sama: alamat registry menjadi awalan nama image.</p>
+<h2 id="2-push-ke-docker-hub">2. Push ke Docker Hub<a class="headerlink" href="#2-push-ke-docker-hub" title="Permanent link">&para;</a></h2>
+<h3 id="21-login">2.1 Login<a class="headerlink" href="#21-login" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>docker<span class="w"> </span>login
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Di server atau CI, gunakan access token, bukan password</p>
+<p>Di Docker Hub: <strong>Account settings → Personal access tokens → Generate new token</strong>. Token dipakai sebagai pengganti password (<code>docker login -u &lt;username&gt;</code>, lalu tempel token saat diminta password), bisa dibatasi izinnya, dan bisa dicabut kapan saja tanpa mengganti password akun.</p>
+</div>
+<h3 id="22-beri-nama-sesuai-akun-anda">2.2 Beri nama sesuai akun Anda<a class="headerlink" href="#22-beri-nama-sesuai-akun-anda" title="Permanent link">&para;</a></h3>
+<p>Docker Hub hanya menerima image yang namanya diawali <strong>username</strong> Anda. Mulai lab ini, tag yang dipublikasikan memakai format versi lengkap <code>MAYOR.MINOR.PATCH</code> (dijelaskan di §4):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>tag<span class="w"> </span>situs-saya:1.1<span class="w"> </span>&lt;username&gt;/situs-saya:1.1.0
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>images
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>budi/situs-saya:1.1.0    f19a709603e6        102MB         28.8MB
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>situs-saya:1.1           f19a709603e6        102MB         28.8MB      ← ID sama!
+</span></code></pre></div>
+<div class="admonition info">
+<p class="admonition-title"><code>docker tag</code> tidak menyalin apa pun</p>
+<p>Perintah ini hanya menambahkan <strong>nama kedua</strong> untuk image yang sama. Perhatikan kolom <code>ID</code> yang identik (di Docker versi lama kolomnya bernama <code>IMAGE ID</code>).</p>
+</div>
+<h3 id="23-push">2.3 Push<a class="headerlink" href="#23-push" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;username&gt;/situs-saya:1.1.0
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>The push refers to repository [docker.io/budi/situs-saya]
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>5f70bf18a086: Pushed
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>a1b2c3d4e5f6: Mounted from library/nginx    ← layer nginx sudah ada di Docker Hub
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>...
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>1.1.0: digest: sha256:f19a709603e6dac9... size: 856
+</span></code></pre></div>
+<p>Hanya layer buatan Anda (beberapa KB) yang benar-benar diunggah; layer milik nginx sudah tersedia di Docker Hub. Buka <code>https://hub.docker.com/r/&lt;username&gt;/situs-saya</code>.</p>
+<p>Lakukan hal yang sama untuk <code>halo-app</code>, sekaligus dengan tag <code>latest</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>tag<span class="w"> </span>halo-app:1.1<span class="w"> </span>&lt;username&gt;/halo-app:1.1.0
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>tag<span class="w"> </span>halo-app:1.1<span class="w"> </span>&lt;username&gt;/halo-app:latest
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;username&gt;/halo-app:1.1.0
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;username&gt;/halo-app:latest
+</span></code></pre></div>
+<p>Push yang kedua hampir instan, karena semua layer-nya sudah ada di registry.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 1</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Docker Hub menampilkan repository <code>situs-saya</code> dan <code>halo-app</code></li>
+</ul>
+</div>
+<h2 id="3-hapus-lokal-tarik-kembali">3. Hapus lokal, tarik kembali<a class="headerlink" href="#3-hapus-lokal-tarik-kembali" title="Permanent link">&para;</a></h2>
+<p>Registry adalah "cadangan" image Anda, mirip GitHub untuk kode. Buktikan: hapus image dari laptop (ketiga nama yang menunjuk ke image itu), lalu ambil lagi dari Docker Hub.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>image<span class="w"> </span>rm<span class="w"> </span>halo-app:1.1<span class="w"> </span>&lt;username&gt;/halo-app:1.1.0<span class="w"> </span>&lt;username&gt;/halo-app:latest
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8000</span>:5000<span class="w"> </span>--name<span class="w"> </span>halo<span class="w"> </span>&lt;username&gt;/halo-app:1.1.0
+</span></code></pre></div>
+<p><code>docker run</code> tidak menemukan image di laptop, jadi ia otomatis <strong>pull</strong> dari Docker Hub, lalu menjalankannya. Buka <a href="http://localhost:8000">http://localhost:8000</a>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>halo
+</span></code></pre></div>
+<h2 id="4-tag-sebagai-versi">4. Tag sebagai versi<a class="headerlink" href="#4-tag-sebagai-versi" title="Permanent link">&para;</a></h2>
+<p>Tag dipakai seperti nomor versi, biasanya dengan format <strong>semantic versioning</strong> <code>MAYOR.MINOR.PATCH</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Perubahan</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perbaikan bug kecil</td>
+<td><code>1.2.0</code> → <code>1.2.1</code></td>
+</tr>
+<tr>
+<td>Fitur baru, tetap kompatibel</td>
+<td><code>1.2.1</code> → <code>1.3.0</code></td>
+</tr>
+<tr>
+<td>Perubahan yang merusak kompatibilitas</td>
+<td><code>1.3.0</code> → <code>2.0.0</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ubah teks sapaan di <code>app.py</code> sekali lagi, lalu (dari folder <code>app</code>) build dengan <strong>dua tag sekaligus</strong> dan push semuanya:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>&lt;username&gt;/halo-app:1.3.0<span class="w"> </span>-t<span class="w"> </span>&lt;username&gt;/halo-app:latest<span class="w"> </span>.
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>push<span class="w"> </span>--all-tags<span class="w"> </span>&lt;username&gt;/halo-app
+</span></code></pre></div>
+<p>Di halaman Docker Hub, tab <strong>Tags</strong> kini berisi <code>1.1.0</code>, <code>1.3.0</code>, dan <code>latest</code>, dan <code>latest</code> menunjuk ke image yang sama dengan <code>1.3.0</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>latest</code> bukan berarti terbaru</p>
+<p><code>latest</code> hanyalah <strong>nama tag default</strong>: tag yang dipakai jika Anda tidak menulis tag apa pun. Docker <strong>tidak</strong> memindahkannya otomatis. <code>latest</code> hanya menunjuk ke versi terbaru jika pembuat image selalu ikut mem-push tag itu, seperti yang kita lakukan di atas.</p>
+</div>
+<h2 id="5-jalankan-image-milik-teman">5. Jalankan image milik teman<a class="headerlink" href="#5-jalankan-image-milik-teman" title="Permanent link">&para;</a></h2>
+<p>Tukar username Docker Hub dengan seorang teman, lalu:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8010</span>:80<span class="w"> </span>--name<span class="w"> </span>situs-teman<span class="w"> </span>&lt;username-teman&gt;/situs-saya:1.1.0
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">8011</span>:5000<span class="w"> </span>--name<span class="w"> </span>halo-teman<span class="w"> </span>&lt;username-teman&gt;/halo-app:1.1.0
+</span></code></pre></div>
+<p>Buka <a href="http://localhost:8010">http://localhost:8010</a> dan <a href="http://localhost:8011">http://localhost:8011</a>. Anda menjalankan karya teman <strong>tanpa</strong> install Python, tanpa <code>pip install</code>, tanpa membaca petunjuk instalasi.</p>
+<blockquote>
+<p><em>"Works on my machine"</em> → <em>"Works on every machine."</em></p>
+</blockquote>
+<div class="admonition question">
+<p class="admonition-title">Coba pikirkan</p>
+<p>Besok teman Anda mem-push ulang tag <code>latest</code> dengan kode yang berbeda. Jika sebuah server menjalankan <code>docker pull &lt;username-teman&gt;/halo-app:latest</code>, apa yang didapatnya? Kenapa ini berbahaya untuk server produksi?</p>
+</div>
+<h3 id="mengunci-versi-dengan-digest">Mengunci versi dengan digest<a class="headerlink" href="#mengunci-versi-dengan-digest" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>images<span class="w"> </span>--digests<span class="w"> </span>&lt;username-teman&gt;/halo-app
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>&lt;username-teman&gt;/halo-app@sha256:&lt;digest&gt;
+</span></code></pre></div>
+<p>Tag bisa dipindah ke image lain, <strong>digest tidak</strong>. Untuk produksi, gunakan tag versi yang jelas (<code>1.1.0</code>), atau digest jika butuh kepastian mutlak.</p>
+<h2 id="6-praktik-terbaik">6. Praktik terbaik<a class="headerlink" href="#6-praktik-terbaik" title="Permanent link">&para;</a></h2>
+<p>Selain tag versi yang jelas dan access token (sudah dibahas di atas):</p>
+<ol>
+<li><strong>Tidak ada rahasia di dalam image.</strong> Password dan API key diberikan saat container dijalankan, lewat environment variable atau fitur secrets.</li>
+<li><strong>Pindai kerentanan</strong> sebelum push:
+   <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>scout<span class="w"> </span>quickview<span class="w"> </span>&lt;username&gt;/halo-app:1.1.0
+</span></code></pre></div></li>
+<li><strong>Pakai base image resmi</strong> (<em>Docker Official Image</em> atau <em>Verified Publisher</em>) dan perbarui secara berkala.</li>
+</ol>
+<h2 id="7-gambaran-besar-dari-kode-ke-server">7. Gambaran besar: dari kode ke server<a class="headerlink" href="#7-gambaran-besar-dari-kode-ke-server" title="Permanent link">&para;</a></h2>
+<p>Di tim sungguhan, <code>docker build</code> dan <code>docker push</code> jarang diketik manual. Prosesnya diotomatisasi:</p>
+<pre class="mermaid"><code>flowchart LR
+    A["Developer&lt;br/&gt;push kode ke Git"] --&gt; B["Pull request&lt;br/&gt;&amp; review"]
+    B --&gt; C["Merge ke main"]
+    C --&gt; D["CI (mis. GitHub Actions)&lt;br/&gt;test + docker build"]
+    D --&gt; E[("Registry&lt;br/&gt;halo-app:1.3.0")]
+    E --&gt; F["Server / cluster&lt;br/&gt;docker pull + jalankan&lt;br/&gt;(Swarm, Kubernetes)"]</code></pre>
+<p>Registry adalah <strong>titik temu</strong> antara tim developer dan server produksi. Developer tidak perlu masuk ke server; server tidak perlu tahu cara mem-build aplikasi. Keduanya hanya perlu sepakat pada <strong>nama image dan tag-nya</strong>. Detail alat yang dipakai berbeda di setiap perusahaan, tetapi alurnya hampir selalu seperti ini.</p>
+<h2 id="8-bersih-bersih">8. Bersih-bersih<a class="headerlink" href="#8-bersih-bersih" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>situs-teman<span class="w"> </span>halo-teman
+</span></code></pre></div>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Repository privat.</strong> Di Docker Hub, buka repository <code>halo-app</code> → tab <strong>Settings</strong> → bagian <strong>Visibility settings</strong> → <strong>Make private</strong>, lalu ketik <code>halo-app</code> untuk konfirmasi (akun gratis boleh punya satu repository privat). Tunggu 1-2 menit, lalu tarik <strong>tanpa login</strong>: CLI di dalam container berikut tidak membawa login Anda, tetapi memakai Docker Engine yang sama.
+   <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span>/var/run/docker.sock:/var/run/docker.sock<span class="w"> </span>docker:29.10.1-cli<span class="w"> </span>docker<span class="w"> </span>pull<span class="w"> </span>&lt;username&gt;/halo-app:1.1.0
+</span></code></pre></div>
+   Pesan error apa yang muncul? Kenapa <code>docker pull &lt;username&gt;/halo-app:1.1.0</code> biasa tetap berhasil? Setelah selesai, kembalikan dengan <strong>Make public</strong> (dipakai lagi di Lab 9).</li>
+<li>Buka tab <strong>Tags</strong> repository <code>halo-app</code> di Docker Hub. Tag mana saja yang digest-nya sama, dan kenapa?</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Anda mengetik <code>docker push halo-app:1.1.0</code> (tanpa username atau alamat registry). Ke mana Docker mencoba mengirimnya, dan kenapa gagal?</summary>
+<p>Tanpa awalan, Docker menganggap registry-nya Docker Hub dan namespace-nya <code>library/</code> (image resmi), yaitu <code>docker.io/library/halo-app</code>. Anda tidak punya izin menulis ke sana, jadi push ditolak. Awalan <code>&lt;username&gt;/</code> (atau alamat registry lain, misalnya <code>ghcr.io/...</code>) menentukan tujuannya.</p>
+</details>
+<details class="question">
+<summary>2. Teman Anda sudah pernah pull <code>halo-app:1.1.0</code>, lalu pull <code>halo-app:1.3.0</code>. Kenapa pull kedua jauh lebih cepat?</summary>
+<p>Image disimpan per layer. Layer base image Python dan dependency sama di kedua versi, jadi sudah ada di laptopnya; hanya layer yang berubah yang diunduh.</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Apa risiko keamanan jika menggunakan registry publik tanpa autentikasi?</strong></p>
+</blockquote>
+<p>Petunjuk: pikirkan dua arah, yaitu siapa yang bisa <strong>membaca</strong> (pull) dan siapa yang bisa <strong>menulis</strong> (push, termasuk menimpa tag <code>latest</code> yang dipakai server produksi).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../bab-07-debug/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 7 · Debug">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                7 · Debug
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../bab-09-compose/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 9 · Docker Compose">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                9 · Docker Compose
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>

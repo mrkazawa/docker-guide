@@ -1,0 +1,1947 @@
+
+<!doctype html>
+<html lang="id" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Praktikum Docker dan microservices (Lab 1-18), Universitas Ciputra">
+      
+      
+        <meta name="author" content="Yustus Eko Oktian">
+      
+      
+        <link rel="canonical" href="https://mrkazawa.github.io/docker-guide/lab-13-traefik/">
+      
+      
+        <link rel="prev" href="../lab-12-rabbitmq/">
+      
+      
+        <link rel="next" href="../lab-14-metrics-log/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.49">
+    
+    
+      
+        <title>13 · API Gateway Traefik - Docker Live Lab · Microservices Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.6f8fc17f.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-13-api-gateway-dengan-traefik" class="md-skip">
+          Lewati ke isi
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-header__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Docker Live Lab · Microservices Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              13 · API Gateway Traefik
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode gelap"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode gelap" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode terang"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode terang" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cari" placeholder="Cari" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cari">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Kosongkan" aria-label="Kosongkan" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Mempersiapkan pencarian
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigasi" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Docker Live Lab · Microservices Development" class="md-nav__button md-logo" aria-label="Docker Live Lab · Microservices Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M349.9 236.3h-66.1v-59.4h66.1zm0-204.3h-66.1v60.7h66.1zm78.2 144.8H362v59.4h66.1zm-156.3-72.1h-66.1v60.1h66.1zm78.1 0h-66.1v60.1h66.1zm276.8 100c-14.4-9.7-47.6-13.2-73.1-8.4-3.3-24-16.7-44.9-41.1-63.7l-14-9.3-9.3 14c-18.4 27.8-23.4 73.6-3.7 103.8-8.7 4.7-25.8 11.1-48.4 10.7H2.4c-8.7 50.8 5.8 116.8 44 162.1 37.1 43.9 92.7 66.2 165.4 66.2 157.4 0 273.9-72.5 328.4-204.2 21.4.4 67.6.1 91.3-45.2 1.5-2.5 6.6-13.2 8.5-17.1zm-511.1-27.9h-66v59.4h66.1v-59.4zm78.1 0h-66.1v59.4h66.1zm78.1 0h-66.1v59.4h66.1zm-78.1-72.1h-66.1v60.1h66.1z"/></svg>
+
+    </a>
+    Docker Live Lab · Microservices Development
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Beranda
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persiapan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Persiapan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 1 · Memakai image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 1 · Memakai image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-01-fondasi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    1 · Instalasi & Fondasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-02-container/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    2 · Image & Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-03-penyimpanan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    3 · Penyimpanan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-04-eksekusi/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    4 · Masuk ke Container
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-05-jaringan/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    5 · Jaringan
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 2 · Membuat & mengirim image
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 2 · Membuat & mengirim image
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-06-dockerfile/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    6 · Dockerfile
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-07-debug/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    7 · Debug
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-08-publish/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    8 · Publish
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 3 · Menggabungkan
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 3 · Menggabungkan
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-09-compose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    9 · Docker Compose
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bab-10-develop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    10 · Develop dengan Docker
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 4 · Microservices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 4 · Microservices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-11-tokokita/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    11 · TokoKita Pertama
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-12-rabbitmq/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    12 · RabbitMQ
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    13 · API Gateway Traefik
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tujuan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tujuan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-konfigurasi-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Konfigurasi Traefik
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Konfigurasi Traefik">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-service-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Service traefik
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-label-di-service-katalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Label di service katalog
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-label-di-service-pesanan" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Label di service pesanan
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-jalankan" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Jalankan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-load-balancing-3-replika-katalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Load balancing: 3 replika katalog
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-dashboard-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Dashboard Traefik
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-middleware-basicauth-dan-ratelimit" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Middleware: basicauth dan ratelimit
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Middleware: basicauth dan ratelimit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-menambah-produk-wajib-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Menambah produk wajib login
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-pembatasan-laju-rate-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 Pembatasan laju (rate limit)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-rusak-perbaiki-satu-replika-mati" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Rusak &amp; perbaiki: satu replika mati
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 5 · Siap produksi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 5 · Siap produksi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-14-metrics-log/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    14 · Metrics & Log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-15-tracing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    15 · Tracing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Tahap 6 · Orkestrasi & evaluasi
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Tahap 6 · Orkestrasi & evaluasi
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-16-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    16 · Docker Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-17-stack/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    17 · Deploy ke Swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lab-18-uji-beban/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    18 · Uji Beban & Evaluasi
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cheatsheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cheat Sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Daftar isi">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Daftar isi
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tujuan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tujuan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-arsitektur" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Arsitektur
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-konfigurasi-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Konfigurasi Traefik
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Konfigurasi Traefik">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-service-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 Service traefik
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-label-di-service-katalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 Label di service katalog
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-label-di-service-pesanan" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.3 Label di service pesanan
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-jalankan" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Jalankan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-load-balancing-3-replika-katalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Load balancing: 3 replika katalog
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-dashboard-traefik" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Dashboard Traefik
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-middleware-basicauth-dan-ratelimit" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Middleware: basicauth dan ratelimit
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Middleware: basicauth dan ratelimit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-menambah-produk-wajib-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Menambah produk wajib login
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-pembatasan-laju-rate-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 Pembatasan laju (rate limit)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-rusak-perbaiki-satu-replika-mati" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Rusak &amp; perbaiki: satu replika mati
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-bersih-bersih" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Bersih-bersih
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#latihan" class="md-nav__link">
+    <span class="md-ellipsis">
+      Latihan
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kuis-singkat" class="md-nav__link">
+    <span class="md-ellipsis">
+      Kuis singkat
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bahan-diskusi" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bahan diskusi
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#selanjutnya" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selanjutnya
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="lab-13-api-gateway-dengan-traefik">Lab 13 · API Gateway dengan Traefik<a class="headerlink" href="#lab-13-api-gateway-dengan-traefik" title="Permanent link">&para;</a></h1>
+<p><strong>Prasyarat:</strong> <a href="../bab-05-jaringan/">Lab 5</a> (load balancer nginx), <a href="../lab-12-rabbitmq/">Lab 12</a>, folder <code>latihan/lab-13</code>.</p>
+<p>Sampai Lab 12, setiap service membuka port sendiri: katalog di 8001, pesanan di 8002. Bagi aplikasi mobile atau frontend, ini merepotkan: harus tahu banyak alamat, dan setiap service harus mengurus sendiri keamanan, pembatasan request, dan lain-lain. Selain itu, seperti di Lab 9, service yang membuka port tidak bisa di-scale.</p>
+<p>Solusinya adalah <strong>API gateway</strong>: satu pintu masuk untuk semua service. Di Lab 5 kita membuat load balancer dengan nginx, tetapi harus menulis daftar server secara manual dan me-restart nginx setiap kali container berubah. Di lab ini kita memakai <strong>Traefik</strong>, reverse proxy yang <strong>membaca konfigurasi langsung dari Docker</strong>.</p>
+<h2 id="tujuan">Tujuan<a class="headerlink" href="#tujuan" title="Permanent link">&para;</a></h2>
+<p>Menjadikan Traefik satu pintu masuk TokoKita yang dikonfigurasi lewat label, lengkap dengan load balancing, rate limit, dan basicauth.</p>
+<hr />
+<h2 id="1-arsitektur">1. Arsitektur<a class="headerlink" href="#1-arsitektur" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    U([curl.exe / browser]) --&gt;|"localhost:8080"| T["traefik&lt;br/&gt;API gateway"]
+    T --&gt;|"/api/katalog/*"| K1["katalog-1"]
+    T --&gt; K2["katalog-2"]
+    T --&gt; K3["katalog-3"]
+    T --&gt;|"/api/pesanan*"| P["pesanan"]
+    P --&gt;|"HTTP"| K1
+    P --&gt; MQ[["rabbitmq"]] --&gt; N["notifikasi"]
+    T -. "baca label lewat&lt;br/&gt;/var/run/docker.sock" .-&gt; D[(Docker Engine)]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Alamat dari laptop</th>
+<th>Diteruskan ke</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://localhost:8080/api/katalog/produk</code></td>
+<td><code>katalog:8000/produk</code></td>
+<td>awalan <code>/api/katalog</code> dibuang</td>
+</tr>
+<tr>
+<td><code>http://localhost:8080/api/katalog/</code></td>
+<td><code>katalog:8000/</code></td>
+<td>menampilkan hostname replika</td>
+</tr>
+<tr>
+<td><code>POST http://localhost:8080/api/katalog/produk</code></td>
+<td><code>katalog:8000/produk</code></td>
+<td>wajib login <code>admin</code> / <code>rahasia</code></td>
+</tr>
+<tr>
+<td><code>http://localhost:8080/api/pesanan</code></td>
+<td><code>pesanan:3000/pesanan</code></td>
+<td>awalan <code>/api</code> dibuang</td>
+</tr>
+<tr>
+<td><code>http://localhost:8080/api/pesanan/1</code></td>
+<td><code>pesanan:3000/pesanan/1</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>http://localhost:8080/api/pesanan/health</code></td>
+<td><code>pesanan:3000/health</code></td>
+<td>router khusus, lihat 2.3</td>
+</tr>
+<tr>
+<td><code>http://localhost:8081</code></td>
+<td>dashboard Traefik</td>
+<td></td>
+</tr>
+<tr>
+<td><code>http://localhost:15672</code></td>
+<td>management UI RabbitMQ</td>
+<td>sama seperti Lab 12</td>
+</tr>
+</tbody>
+</table>
+<p>Port 8001 dan 8002 <strong>tidak ada lagi</strong>. Satu-satunya pintu masuk aplikasi adalah port 8080.</p>
+<h2 id="2-konfigurasi-traefik">2. Konfigurasi Traefik<a class="headerlink" href="#2-konfigurasi-traefik" title="Permanent link">&para;</a></h2>
+<h3 id="21-service-traefik">2.1 Service <code>traefik</code><a class="headerlink" href="#21-service-traefik" title="Permanent link">&para;</a></h3>
+<div class="language-yaml highlight"><span class="filename">compose.yaml (potongan)</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="w">  </span><span class="nt">traefik</span><span class="p">:</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik:v3.7.20</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">command</span><span class="p">:</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--api.insecure=true</span><span class="w">                     </span><span class="c1"># dashboard di port 8080 container, tanpa login (hanya untuk lab)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--providers.docker=true</span><span class="w">                 </span><span class="c1"># baca konfigurasi dari label container</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--providers.docker.exposedbydefault=false</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="c1"># hanya container dari project Compose ini; container lab lain yang masih berjalan diabaikan</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME}`)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--entrypoints.web.address=:80</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--accesslog=true</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--serversTransport.forwardingTimeouts.dialTimeout=2s</span><span class="w">   </span><span class="c1"># menyerah jika replika tidak menjawab dalam 2 detik</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"8080:80"</span><span class="w">     </span><span class="c1"># pintu masuk TokoKita</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"8081:8080"</span><span class="w">   </span><span class="c1"># dashboard Traefik</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/run/docker.sock:/var/run/docker.sock:ro</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Opsi</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--providers.docker=true</code></td>
+<td>Traefik bertanya ke Docker: container apa saja yang berjalan, IP-nya berapa, labelnya apa</td>
+</tr>
+<tr>
+<td><code>exposedbydefault=false</code></td>
+<td>Hanya container dengan label <code>traefik.enable=true</code> yang dipublikasikan</td>
+</tr>
+<tr>
+<td><code>constraints=Label(...)</code></td>
+<td>Hanya container dengan label <code>com.docker.compose.project</code> = nama project ini. <code>${COMPOSE_PROJECT_NAME}</code> diisi Compose dengan nama project, yaitu nama folder (<code>lab-13</code>)</td>
+</tr>
+<tr>
+<td><code>--entrypoints.web.address=:80</code></td>
+<td>Traefik menerima request di port 80 container (8080 di laptop)</td>
+</tr>
+<tr>
+<td><code>/var/run/docker.sock</code></td>
+<td>"Pintu" ke Docker Engine. Dipasang <code>:ro</code>, tetapi tetap sangat berkuasa (lihat Bahan diskusi)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Versi Traefik dan Docker Engine 29</p>
+<p>Traefik v3.5 ke bawah gagal berbicara dengan Docker Engine 29 (log: <code>Provider error ... API returned a 400 (Bad Request)</code>), sehingga tidak ada router yang muncul. Pakai <code>traefik:v3.6</code> atau yang lebih baru; lab ini memakai <code>traefik:v3.7.20</code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Kenapa perlu <code>constraints</code></p>
+<p>Docker provider melihat <strong>semua</strong> container di Docker Engine, bukan hanya container dari <code>compose.yaml</code> ini. Tanpa <code>constraints</code>, jika container dari lab lain dengan label yang sama (misalnya <code>lab-14-katalog-1</code>) masih berjalan, Traefik memasukkannya ke service <code>katalog</code> yang sama. Container itu ada di network lain sehingga tidak bisa dihubungi, dan setiap request kedua dijawab <code>504 Gateway Timeout</code>. Selain itu, kebiasaan yang baik tetap berlaku: jalankan <code>docker compose down</code> di folder lab sebelumnya sebelum memulai lab baru, karena port 8080, 8081, dan 15672 hanya bisa dipakai oleh satu lab.</p>
+</div>
+<h3 id="22-label-di-service-katalog">2.2 Label di service <code>katalog</code><a class="headerlink" href="#22-label-di-service-katalog" title="Permanent link">&para;</a></h3>
+<p>Konfigurasi rute tidak ditulis di Traefik, melainkan <strong>ditempel di service tujuannya</strong> sebagai label:</p>
+<div class="language-yaml highlight"><span class="filename">compose.yaml (potongan)</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="w">  </span><span class="nt">katalog</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./katalog</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">      </span><span class="nt">DATABASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql://katalog:rahasia@db-katalog:5432/katalog</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">ROOT_PATH</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/api/katalog</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="c1"># tidak ada "ports": katalog hanya bisa dicapai lewat Traefik</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.enable=true</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="c1"># GET /api/katalog/... -&gt; katalog:8000/... (awalan /api/katalog dibuang)</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.katalog.rule=PathPrefix(`/api/katalog`)</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.katalog.middlewares=katalog-strip,batas-laju</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.services.katalog.loadbalancer.server.port=8000</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.middlewares.katalog-strip.stripprefix.prefixes=/api/katalog</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">      </span><span class="c1"># rata-rata 5 request/detik per IP, boleh "meledak" sampai 10</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.middlewares.batas-laju.ratelimit.average=5</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.middlewares.batas-laju.ratelimit.burst=10</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">      </span><span class="c1"># POST /api/katalog/... (menambah produk) wajib login admin</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.katalog-admin.rule=PathPrefix(`/api/katalog`) &amp;&amp; Method(`POST`)</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.katalog-admin.middlewares=admin-auth,katalog-strip</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.katalog-admin.service=katalog</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">      </span><span class="c1"># user admin, password rahasia ($ ditulis $$ di compose.yaml)</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.middlewares.admin-auth.basicauth.users=admin:$$apr1$$XPdPlRB.$$V1hysOo1C3.N8zTGIRtLa0</span>
+</span></code></pre></div>
+<p>Tiga konsep Traefik:</p>
+<table>
+<thead>
+<tr>
+<th>Konsep</th>
+<th>Arti</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Router</strong></td>
+<td>Aturan "request seperti apa"</td>
+<td><code>PathPrefix(/api/katalog)</code></td>
+</tr>
+<tr>
+<td><strong>Middleware</strong></td>
+<td>Pengolahan di tengah jalan, sebelum request diteruskan</td>
+<td>buang awalan, batasi laju, minta login</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>Tujuan akhir + daftar server (replika)</td>
+<td>port 8000 di semua container <code>katalog</code></td>
+</tr>
+</tbody>
+</table>
+<p>Router <code>katalog-admin</code> punya aturan yang lebih panjang (lebih spesifik), sehingga Traefik memeriksanya <strong>lebih dulu</strong>. Request <code>POST</code> jatuh ke router admin yang meminta login; request lain jatuh ke router <code>katalog</code> biasa.</p>
+<p><code>ROOT_PATH</code> adalah satu-satunya perubahan di kode katalog. FastAPI perlu tahu bahwa ia berada di bawah <code>/api/katalog</code>, agar halaman <code>/docs</code> memuat <code>openapi.json</code> dari alamat yang benar:</p>
+<div class="language-python highlight"><span class="filename">katalog/main.py (potongan)</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Katalog TokoKita"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1.0.0"</span><span class="p">,</span> <span class="n">root_path</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"ROOT_PATH"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+</span></code></pre></div>
+<h3 id="23-label-di-service-pesanan">2.3 Label di service <code>pesanan</code><a class="headerlink" href="#23-label-di-service-pesanan" title="Permanent link">&para;</a></h3>
+<div class="language-yaml highlight"><span class="filename">compose.yaml (potongan)</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="w">  </span><span class="nt">pesanan</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.enable=true</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.pesanan.rule=PathPrefix(`/api/pesanan`)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.pesanan.middlewares=pesanan-strip</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.services.pesanan.loadbalancer.server.port=3000</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.middlewares.pesanan-strip.stripprefix.prefixes=/api</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">      </span><span class="c1"># /api/pesanan/health -&gt; pesanan:3000/health (tanpa router ini jatuh ke /pesanan/:id)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.pesanan-health.rule=Path(`/api/pesanan/health`)</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.pesanan-health.middlewares=pesanan-health</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.routers.pesanan-health.service=pesanan</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traefik.http.middlewares.pesanan-health.replacepath.path=/health</span>
+</span></code></pre></div>
+<p>Middleware <code>pesanan-strip</code> hanya membuang awalan <code>/api</code>, karena alamat di dalam service pesanan memang sudah diawali <code>/pesanan</code>. Akibatnya, <code>/api/pesanan/health</code> menjadi <code>/pesanan/health</code>, yang oleh Express dianggap <code>GET /pesanan/:id</code> dengan <code>id</code> = <code>health</code> (jawabannya <code>400</code>, "id pesanan harus berupa angka"). Router <code>pesanan-health</code> menangani alamat itu secara khusus: aturannya lebih panjang sehingga diperiksa lebih dulu, dan middleware <code>replacepath</code> mengganti seluruh path menjadi <code>/health</code>.</p>
+<h2 id="3-jalankan">3. Jalankan<a class="headerlink" href="#3-jalankan" title="Permanent link">&para;</a></h2>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini (dari folder <code>latihan/lab-13</code>)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w"> </span>--format<span class="w"> </span><span class="s2">"table {{.Service}}\t{{.Status}}\t{{.Ports}}"</span>
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>SERVICE      STATUS                                     PORTS
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>db-katalog   Up 12 seconds (healthy)                    5432/tcp
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>db-pesanan   Up 11 seconds (healthy)                    5432/tcp
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>katalog      Up 6 seconds (healthy)                     8000/tcp
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>notifikasi   Up 6 seconds
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>pesanan      Up Less than a second (health: starting)   3000/tcp
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>rabbitmq     Up 12 seconds (healthy)                    0.0.0.0:15672-&gt;15672/tcp, [::]:15672-&gt;15672/tcp
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>traefik      Up 12 seconds                              0.0.0.0:8080-&gt;80/tcp, [::]:8080-&gt;80/tcp, 0.0.0.0:8081-&gt;8080/tcp, [::]:8081-&gt;8080/tcp
+</span></code></pre></div>
+<p><code>katalog</code> dan <code>pesanan</code> hanya menampilkan <code>8000/tcp</code> dan <code>3000/tcp</code>, tanpa <code>0.0.0.0:...-&gt;</code>: port itu tidak terbuka ke laptop. Tunggu ± 10 detik sampai <code>pesanan</code> berstatus <code>healthy</code>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/api/katalog/
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/api/katalog/produk/1
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/pesanan-1.json"</span><span class="w"> </span>http://localhost:8080/api/pesanan
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/api/pesanan/1
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/api/pesanan/health
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>{"service":"katalog","hostname":"db2676427fb9"}
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>{"id":1,"nama":"Kaos Polos Hitam","harga":75000,"stok":50}
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T02:01:43.674Z"}
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>{"id":1,"pelanggan":"budi@contoh.id","produk_id":1,"nama_produk":"Kaos Polos Hitam","jumlah":2,"total":150000,"dibuat":"2026-11-24T02:01:43.674Z"}
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>{"status":"ok"}
+</span></code></pre></div>
+<p>Alamat yang tidak cocok dengan router mana pun dijawab Traefik sendiri:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8001/produk
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>404 page not found
+</span></code></pre></div>
+<p>Perintah kedua gagal tersambung (<code>curl.exe</code> tidak menampilkan apa-apa): port 8001 sudah tidak ada.</p>
+<p>Buka juga <a href="http://localhost:8080/api/katalog/docs">http://localhost:8080/api/katalog/docs</a>. Swagger UI tetap bekerja lewat gateway.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 1</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Katalog dan pesanan bisa diakses lewat <code>localhost:8080/api/...</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Port 8001 dan 8002 tidak bisa diakses lagi</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Error umum</p>
+<p><strong><code>404 page not found</code> untuk <code>/api/pesanan</code> sesaat setelah <code>up</code></strong>
+:   Traefik <strong>tidak</strong> meneruskan request ke container yang healthcheck-nya belum lulus (<code>health: starting</code>). Tunggu sampai <code>docker compose ps</code> menunjukkan <code>healthy</code>.</p>
+<p><strong>Semua alamat <code>404</code>, dashboard tidak menampilkan router <code>@docker</code></strong>
+:   Cek <code>docker compose logs traefik</code>. Jika ada <code>API returned a 400 (Bad Request)</code>, versi Traefik terlalu lama untuk Docker Engine Anda. Jika ada <code>permission denied</code> pada <code>docker.sock</code>, pastikan baris <code>volumes</code> di service <code>traefik</code> benar.</p>
+<p><strong><code>Bind for 0.0.0.0:8080 failed: port is already allocated</code></strong>
+:   Container lain (misalnya <code>lb</code> dari Lab 9, atau Traefik dari lab lain) masih memakai port 8080. Jalankan <code>docker compose down</code> di folder lab tersebut, atau ganti menjadi <code>"8090:80"</code>.</p>
+</div>
+<h2 id="4-load-balancing-3-replika-katalog">4. Load balancing: 3 replika katalog<a class="headerlink" href="#4-load-balancing-3-replika-katalog" title="Permanent link">&para;</a></h2>
+<p>Karena katalog tidak lagi membuka port sendiri, sekarang ia bisa di-scale:</p>
+<div class="admonition example">
+<p class="admonition-title">Ketik ini</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--scale<span class="w"> </span><span class="nv">katalog</span><span class="o">=</span><span class="m">3</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w"> </span>katalog<span class="w"> </span>--format<span class="w"> </span><span class="s2">"table {{.Name}}\t{{.Status}}"</span>
+</span></code></pre></div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>NAME               STATUS
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>lab-13-katalog-1   Up 55 seconds (healthy)
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>lab-13-katalog-2   Up 18 seconds (healthy)
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>lab-13-katalog-3   Up 17 seconds (healthy)
+</span></code></pre></div>
+<p>Minta 6 kali dan perhatikan hostname-nya:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows (PowerShell)</label><label for="__tabbed_1_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">1</span><span class="p">..</span><span class="n">6</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">8080</span><span class="p">/</span><span class="n">api</span><span class="p">/</span><span class="n">katalog</span><span class="p">/;</span> <span class="s2">""</span> <span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/api/katalog/<span class="p">;</span><span class="w"> </span>echo<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>{"service":"katalog","hostname":"eb73b0d18d1d"}
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>{"service":"katalog","hostname":"ed0a25c85f7d"}
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>{"service":"katalog","hostname":"4f3ac212b456"}
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>{"service":"katalog","hostname":"ed0a25c85f7d"}
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>{"service":"katalog","hostname":"4f3ac212b456"}
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>{"service":"katalog","hostname":"eb73b0d18d1d"}
+</span></code></pre></div>
+<p>Tiga hostname berbeda bergantian. Tidak ada file konfigurasi yang Anda ubah dan Traefik tidak di-restart: Traefik melihat sendiri bahwa ada dua container baru dengan label yang sama, lalu memasukkannya ke service <code>katalog</code>. Bandingkan dengan Lab 5, di mana <code>nginx.conf</code> harus diubah dan <code>lb</code> di-restart.</p>
+<h2 id="5-dashboard-traefik">5. Dashboard Traefik<a class="headerlink" href="#5-dashboard-traefik" title="Permanent link">&para;</a></h2>
+<p>Buka <a href="http://localhost:8081">http://localhost:8081</a>. Di sidebar, bagian <strong>HTTP</strong>:</p>
+<ul>
+<li><strong>HTTP Routers</strong>: <code>katalog@docker</code>, <code>katalog-admin@docker</code>, <code>pesanan@docker</code>, <code>pesanan-health@docker</code>, beserta aturan dan prioritasnya.</li>
+<li><strong>HTTP Services</strong>: klik <code>katalog@docker</code> untuk melihat tiga server (IP replika) beserta statusnya.</li>
+<li><strong>HTTP Middlewares</strong>: <code>katalog-strip</code>, <code>batas-laju</code>, <code>admin-auth</code>, <code>pesanan-strip</code>, <code>pesanan-health</code>.</li>
+</ul>
+<p>Akhiran <code>@docker</code> berarti konfigurasi itu berasal dari docker provider (label). Entri <code>@internal</code> (misalnya <code>api@internal</code>) milik dashboard Traefik sendiri. Data yang sama tersedia sebagai JSON:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>http://localhost:8081/api/http/services/katalog@docker
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>{"loadBalancer":{"servers":[{"url":"http://172.19.0.9:8000"},{"url":"http://172.19.0.10:8000"},{"url":"http://172.19.0.6:8000"}],"strategy":"wrr","passHostHeader":true,"responseForwarding":{"flushInterval":"100ms"}},"status":"enabled","usedBy":["katalog-admin@docker","katalog@docker"],"name":"katalog@docker","provider":"docker","type":"loadbalancer","serverStatus":{"http://172.19.0.10:8000":"UP","http://172.19.0.6:8000":"UP","http://172.19.0.9:8000":"UP"}}
+</span></code></pre></div>
+<p>Di dalamnya terlihat <code>"url":"http://172.19.0.9:8000"</code>, <code>"url":"http://172.19.0.10:8000"</code>, dan <code>"url":"http://172.19.0.6:8000"</code>: tiga replika.</p>
+<h2 id="6-middleware-basicauth-dan-ratelimit">6. Middleware: basicauth dan ratelimit<a class="headerlink" href="#6-middleware-basicauth-dan-ratelimit" title="Permanent link">&para;</a></h2>
+<h3 id="61-menambah-produk-wajib-login">6.1 Menambah produk wajib login<a class="headerlink" href="#61-menambah-produk-wajib-login" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>-i<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/produk-baru.json"</span><span class="w"> </span>http://localhost:8080/api/katalog/produk
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>HTTP/1.1 401 Unauthorized
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>Content-Type: text/plain
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>Www-Authenticate: Basic realm="traefik"
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>Date: Wed, 02 Dec 2026 08:14:47 GMT
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>Content-Length: 17
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>401 Unauthorized
+</span></code></pre></div>
+<p>Dengan user dan password (<code>-u user:password</code>):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>curl.exe<span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>admin:rahasia<span class="w"> </span>--json<span class="w"> </span><span class="s2">"@contoh/produk-baru.json"</span><span class="w"> </span>http://localhost:8080/api/katalog/produk
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>{"id":5,"nama":"Stiker Laptop","harga":15000,"stok":100}
+</span></code></pre></div>
+<p>Kode katalog tidak berubah sama sekali: urusan login ditangani gateway. Password di label disimpan sebagai <strong>hash</strong>, bukan teks asli. Hash baru bisa dibuat dengan image <code>httpd</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>httpd:2.4.71-alpine<span class="w"> </span>htpasswd<span class="w"> </span>-nb<span class="w"> </span>admin<span class="w"> </span>rahasia
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>admin:$apr1$XPdPlRB.$V1hysOo1C3.N8zTGIRtLa0
+</span></code></pre></div>
+<p>Hasilnya berbeda setiap kali dijalankan (ada <em>salt</em> acak), tetapi semuanya valid. Saat menempelkannya di <code>compose.yaml</code>, ganti setiap <code>$</code> menjadi <code>$$</code>, karena Compose memakai <code>$</code> untuk variabel.</p>
+<h3 id="62-pembatasan-laju-rate-limit">6.2 Pembatasan laju (rate limit)<a class="headerlink" href="#62-pembatasan-laju-rate-limit" title="Permanent link">&para;</a></h3>
+<p>Middleware <code>batas-laju</code> mengizinkan rata-rata 5 request per detik per IP, dengan cadangan (<em>burst</em>) 10. Kirim 20 request secepat mungkin dan tampilkan kode statusnya saja:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows (PowerShell)</label><label for="__tabbed_2_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="p">(</span><span class="n">1</span><span class="p">..</span><span class="n">20</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">-o</span> <span class="n">NUL</span> <span class="n">-w</span> <span class="s2">"%{http_code} "</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">8080</span><span class="p">/</span><span class="n">api</span><span class="p">/</span><span class="n">katalog</span><span class="p">/</span><span class="n">produk</span> <span class="p">})</span> <span class="n">-join</span> <span class="s2">""</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="m">20</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code} "</span><span class="w"> </span>http://localhost:8080/api/katalog/produk<span class="p">;</span><span class="w"> </span><span class="k">done</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>200 200 200 200 200 200 200 200 200 200 200 200 429 429 429 200 429 429 429 200
+</span></code></pre></div>
+<p>Sekitar 10 request pertama lolos (burst), setelah itu sebagian besar ditolak dengan <strong>429 Too Many Requests</strong>, dan hanya ± 5 per detik yang diloloskan. Request yang ditolak tidak pernah sampai ke katalog. Inilah perlindungan sederhana dari pengguna (atau bot) yang membanjiri API.</p>
+<div class="admonition success">
+<p class="admonition-title">Checkpoint 2</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 6 request menampilkan 3 hostname berbeda</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>POST</code> tanpa login mendapat 401, dengan <code>-u admin:rahasia</code> berhasil</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 20 request cepat menghasilkan sebagian <code>429</code></li>
+</ul>
+</div>
+<h2 id="7-rusak-perbaiki-satu-replika-mati">7. Rusak &amp; perbaiki: satu replika mati<a class="headerlink" href="#7-rusak-perbaiki-satu-replika-mati" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>docker<span class="w"> </span>stop<span class="w"> </span>lab-13-katalog-2
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>lab-13-katalog-2
+</span></code></pre></div>
+<p>Lalu kirim beberapa request seperti di bagian 4, kali ini dengan kode status dan waktunya:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Windows (PowerShell)</label><label for="__tabbed_3_2">macOS / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">1</span><span class="p">..</span><span class="n">5</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">-w</span> <span class="s2">" %{http_code} %{time_total}s\n"</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">8080</span><span class="p">/</span><span class="n">api</span><span class="p">/</span><span class="n">katalog</span><span class="p">/</span> <span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">5</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-w<span class="w"> </span><span class="s2">" %{http_code} %{time_total}s\n"</span><span class="w"> </span>http://localhost:8080/api/katalog/<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Gateway Timeout 504 2.004304s
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>{"service":"katalog","hostname":"eb73b0d18d1d"} 200 0.006905s
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>{"service":"katalog","hostname":"ed0a25c85f7d"} 200 0.004588s
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>{"service":"katalog","hostname":"eb73b0d18d1d"} 200 0.003318s
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>{"service":"katalog","hostname":"ed0a25c85f7d"} 200 0.003527s
+</span></code></pre></div>
+<p>Request yang terlanjur dikirim ke replika yang mati gagal (<strong>504</strong> setelah 2 detik, batas <code>dialTimeout</code>). Dalam ± 2 detik Traefik menerima kabar dari Docker bahwa container itu berhenti dan <strong>menghapusnya dari daftar sendiri</strong>; request berikutnya hanya ke dua replika yang hidup. Tanpa <code>dialTimeout=2s</code>, request yang gagal itu menunggu sampai 30 detik. Jika <code>docker stop</code> butuh beberapa detik, replika itu sudah terhapus sebelum request pertama, sehingga kelimanya <code>200</code>; itu juga benar.</p>
+<p>Hidupkan lagi:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>docker<span class="w"> </span>start<span class="w"> </span>lab-13-katalog-2
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>lab-13-katalog-2
+</span></code></pre></div>
+<p>Setelah healthcheck-nya lulus (± 5 detik), replika itu otomatis kembali menerima request. Tidak perlu me-restart gateway seperti nginx di Lab 5.</p>
+<h2 id="8-bersih-bersih">8. Bersih-bersih<a class="headerlink" href="#8-bersih-bersih" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>...
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a> Volume lab-13_data-pesanan Removed
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a> Volume lab-13_data-katalog Removed
+</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a> Volume lab-13_data-rabbitmq Removed
+</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a> Network lab-13_default Removed
+</span></code></pre></div>
+<h2 id="latihan">Latihan<a class="headerlink" href="#latihan" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Retry.</strong> Tambahkan middleware <code>traefik.http.middlewares.coba-lagi.retry.attempts=3</code> dan pasang di router <code>katalog</code> (<code>middlewares=katalog-strip,batas-laju,coba-lagi</code>). Ulangi bagian 7. Apakah masih ada 504?</li>
+<li><strong>Rute baru.</strong> Tambahkan router <code>katalog-docs</code> sehingga <code>http://localhost:8080/docs</code> membuka Swagger UI katalog. Petunjuk: cukup aturan <code>Path</code> dan <code>service=katalog</code>, tanpa middleware; berkat <code>ROOT_PATH</code>, halaman itu memuat <code>openapi.json</code> dari <code>/api/katalog/openapi.json</code> lewat router <code>katalog</code> yang sudah ada.</li>
+<li>Scale <code>pesanan</code> menjadi 2 (<code>--scale pesanan=2 --scale katalog=3</code>). Kirim beberapa pesanan dan lihat <code>docker compose logs pesanan</code>. Apakah kedua replika menerima pesanan?</li>
+<li>Ubah <code>ratelimit.average</code> menjadi <code>1</code> dan <code>burst</code> menjadi <code>1</code>. Bagaimana pengalaman pengguna yang membuka <code>/api/katalog/produk</code> di browser lalu menekan refresh beberapa kali?</li>
+</ol>
+<h2 id="kuis-singkat">Kuis singkat<a class="headerlink" href="#kuis-singkat" title="Permanent link">&para;</a></h2>
+<details class="question">
+<summary>1. Kenapa <code>--scale katalog=3</code> gagal di Lab 11 tetapi berhasil di sini?</summary>
+<p>Di Lab 11 katalog memakai <code>ports: "8001:8000"</code>, dan satu port laptop hanya bisa dipakai satu container. Di sini katalog tidak membuka port; hanya Traefik yang membuka port 8080 dan membagi request ke semua replika.</p>
+</details>
+<details class="question">
+<summary>2. Apa beda respons 401 dan 429?</summary>
+<p>401 Unauthorized: identitas belum diberikan atau salah (basicauth). 429 Too Many Requests: identitas tidak masalah, tetapi terlalu banyak request dalam waktu singkat (ratelimit).</p>
+</details>
+<h2 id="bahan-diskusi">Bahan diskusi<a class="headerlink" href="#bahan-diskusi" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Traefik membaca <code>/var/run/docker.sock</code>. Kenapa hal ini berisiko, dan bagaimana menguranginya?</strong></p>
+</blockquote>
+<p>Petunjuk: siapa pun yang bisa memakai socket itu bisa menjalankan container apa saja di host, termasuk container dengan akses penuh ke disk host. <code>:ro</code> hanya mencegah file socket ditulis, bukan mencegah perintah dikirim lewat socket. Cari istilah <em>docker socket proxy</em>.</p>
+<h2 id="selanjutnya">Selanjutnya<a class="headerlink" href="#selanjutnya" title="Permanent link">&para;</a></h2>
+<p>TokoKita sekarang punya banyak container dan replika. Di <a href="../lab-14-metrics-log/">Lab 14</a> kita memasang <strong>Prometheus, Grafana, dan Loki</strong> untuk melihat kesehatan seluruh sistem dari satu dashboard.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Kembali ke atas
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../lab-12-rabbitmq/" class="md-footer__link md-footer__link--prev" aria-label="Sebelumnya: 12 · RabbitMQ">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Sebelumnya
+              </span>
+              <div class="md-ellipsis">
+                12 · RabbitMQ
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../lab-14-metrics-log/" class="md-footer__link md-footer__link--next" aria-label="Selanjutnya: 14 · Metrics &amp; Log">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Selanjutnya
+              </span>
+              <div class="md-ellipsis">
+                14 · Metrics & Log
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Tersalin ke clipboard", "clipboard.copy": "Salin ke clipboard", "search.result.more.one": "1 lagi di halaman ini", "search.result.more.other": "# lagi di halaman ini", "search.result.none": "Tidak ada dokumen yang sesuai", "search.result.one": "1 dokumen ditemukan", "search.result.other": "# dokumen ditemukan", "search.result.placeholder": "Ketik untuk mulai pencarian", "search.result.term.missing": "Tidak ada", "select.version": "Pilih versi"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.88dd0f4e.min.js"></script>
+      
+        <script src="../javascripts/zoom.js"></script>
+      
+        <script src="../javascripts/nav.js"></script>
+      
+        <script src="../javascripts/prompt.js"></script>
+      
+    
+  </body>
+</html>
